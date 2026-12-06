@@ -59,14 +59,14 @@ export function CardFace({ cardId, selected = false, affordable = true, onClick,
       <span className="truncate px-1 pt-0.5 text-center text-[11px] font-semibold text-amber-100 sm:text-xs">
         {lx(card.name)}
       </span>
-      <span className="line-clamp-4 flex-1 px-1.5 pt-0.5 text-left text-[10px] leading-tight text-slate-200 sm:text-[11px]">
+      <span className="line-clamp-4 flex-1 px-1.5 pt-0.5 text-left text-[10px] leading-tight text-stone-200 sm:text-[11px]">
         {lx(card.text)}
       </span>
       <div className="flex items-center justify-between bg-black/40 px-1.5 py-0.5 text-xs font-bold">
         {card.type === 'unit' ? (
           <>
             <span className="flex items-center gap-0.5 text-orange-300"><AttackIcon className="h-2.5 w-2.5" /> {card.attack}</span>
-            {card.armor > 0 && <span className="flex items-center gap-0.5 text-slate-300"><ArmorIcon className="h-2.5 w-2.5" /> {card.armor}</span>}
+            {card.armor > 0 && <span className="flex items-center gap-0.5 text-stone-300"><ArmorIcon className="h-2.5 w-2.5" /> {card.armor}</span>}
             <span className="flex items-center gap-0.5 text-red-400"><HpIcon className="h-2.5 w-2.5" /> {card.maxHp}</span>
           </>
         ) : (

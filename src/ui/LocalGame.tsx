@@ -55,18 +55,17 @@ export function LocalGame() {
       <GameOverlays diceEvent={diceEvent} />
 
       {handoff && !state.winner && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950">
-          <img src="/art/icons/icon-refresh.svg" alt="" aria-hidden="true" className="h-14 w-14" />
-          <p className="mt-3 text-lg text-slate-200">
-            {t('handoff_pass')}{' '}
-            <span className="font-bold text-amber-200">{state.players[state.active].name}</span>.
-          </p>
-          <button
-            onClick={() => setHandoff(false)}
-            className="mt-6 rounded-lg bg-amber-700 px-6 py-2 font-semibold text-amber-50 hover:bg-amber-600"
-          >
-            {t('handoff_ready')}
-          </button>
+        <div className="app-bg fixed inset-0 z-50 flex items-center justify-center bg-[#d6caaf] p-4">
+          <div className="menu-panel flex w-full max-w-sm flex-col items-center px-6 py-8 text-center">
+            <img src="/art/icons/icon-refresh.svg" alt="" aria-hidden="true" className="h-14 w-14 drop-shadow-lg" />
+            <p className="mt-4 text-lg text-stone-200">
+              {t('handoff_pass')}{' '}
+              <span className="navia-heading font-bold">{state.players[state.active].name}</span>.
+            </p>
+            <button autoFocus onClick={() => setHandoff(false)} className="navia-btn navia-btn--fire mt-6 px-6 py-2.5 text-sm">
+              {t('handoff_ready')}
+            </button>
+          </div>
         </div>
       )}
 

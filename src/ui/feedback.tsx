@@ -74,7 +74,7 @@ export function useToast() {
 
 export function Toast({ message }: { message: string }) {
   return (
-    <div role="alert" aria-live="assertive" className="fixed left-1/2 top-14 z-50 -translate-x-1/2 rounded-lg border border-red-700 bg-red-950/95 px-4 py-2 text-sm text-red-100 shadow-xl">
+    <div role="alert" aria-live="assertive" className="navia-toast navia-toast--error fixed left-1/2 top-14 z-50 max-w-[calc(100vw-2rem)] -translate-x-1/2 px-4 py-2 text-sm">
       {message}
     </div>
   );
@@ -97,7 +97,7 @@ export function GameStatusOverlay({
           {announcement}
         </span>
       )}
-      <div className={`flex min-w-0 max-w-full items-center justify-center gap-2 overflow-hidden rounded-full border px-3 py-1 text-xs font-semibold shadow-xl backdrop-blur-md ${className}`}>
+      <div className={`navia-toast flex min-w-0 max-w-full items-center justify-center gap-2 overflow-hidden !rounded-full px-3 py-1 text-xs font-semibold ${className}`}>
         {children}
       </div>
     </div>
@@ -182,33 +182,33 @@ export function WinnerOverlay({ state, viewpoint, stats, onNewGame, backToMenu =
         />
         <p
           id="winner-title"
-          className={`mt-3 text-3xl font-extrabold tracking-wide ${outcome === 'loss' ? 'text-slate-300' : 'result-title text-amber-100'}`}
+          className={`mt-3 text-3xl font-extrabold tracking-wide ${outcome === 'loss' ? 'text-stone-300' : 'result-title text-amber-100'}`}
         >
           {outcome === 'win' ? t('result_victory') : outcome === 'loss' ? t('result_defeat') : t('winner_title', { player: state.players[winner].name })}
         </p>
-        <p className="mt-1 text-sm text-slate-400">{t(reason.key, reason.player ? { player: reason.player } : {})}</p>
+        <p className="mt-1 text-sm text-stone-400">{t(reason.key, reason.player ? { player: reason.player } : {})}</p>
 
         <img src="/art/frames/ornament-divider.svg" alt="" aria-hidden="true" className="mt-4 h-3 w-36" />
         <table className="mt-3 w-full text-sm">
           <caption className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-amber-200/80">{t('stats_title')}</caption>
           <thead>
-            <tr className="text-xs text-slate-400">
+            <tr className="text-xs text-stone-400">
               <th className="w-1/2" />
               <th className="truncate px-1 pb-1 font-semibold text-amber-100">{state.players[left].name}</th>
-              <th className="truncate px-1 pb-1 font-semibold text-slate-300">{state.players[right].name}</th>
+              <th className="truncate px-1 pb-1 font-semibold text-stone-300">{state.players[right].name}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map(([label, key]) => (
               <tr key={key} className="border-t border-amber-900/30">
-                <th scope="row" className="py-1.5 text-left font-normal text-slate-400">{t(label)}</th>
+                <th scope="row" className="py-1.5 text-left font-normal text-stone-400">{t(label)}</th>
                 <td className="py-1.5 font-bold text-amber-100">{stats[left][key]}</td>
-                <td className="py-1.5 font-bold text-slate-300">{stats[right][key]}</td>
+                <td className="py-1.5 font-bold text-stone-300">{stats[right][key]}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-slate-500">{t('stat_turns', { n: state.turn })}</p>
+        <p className="mt-2 text-xs text-stone-500">{t('stat_turns', { n: state.turn })}</p>
 
         <button autoFocus onClick={onNewGame} className="navia-btn mt-5 px-6 py-2">
           {t(backToMenu ? 'back_to_menu_win' : 'new_game')}

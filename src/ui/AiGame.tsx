@@ -65,7 +65,7 @@ export function AiGame() {
       {!myTurn && !state.winner && (
         <GameStatusOverlay
           announcement={t('ai_thinking')}
-          className="border-slate-700 bg-slate-950/90 text-slate-300"
+          className="text-amber-100/75"
         >
           <img
             src="/art/icons/icon-crystal-ball.svg"

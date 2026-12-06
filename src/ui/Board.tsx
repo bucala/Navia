@@ -46,7 +46,7 @@ function ManaBar({ mana, maxMana, label }: { mana: number; maxMana: number; labe
         // Pips past the cap are the going-second catch-up bonus.
         <span
           key={i}
-          className={`h-3 w-3 rotate-45 rounded-sm ${i >= maxMana ? 'bg-amber-400' : i < mana ? 'bg-cyan-400' : 'bg-slate-700'}`}
+          className={`h-3 w-3 rotate-45 rounded-sm ${i >= maxMana ? 'bg-amber-400' : i < mana ? 'bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.7)]' : 'bg-black/50 ring-1 ring-amber-900/70'}`}
         />
       ))}
       <span className="ml-1 text-xs text-cyan-300">
@@ -74,7 +74,7 @@ function stableHandKeys(seat: PlayerId, hand: string[]): string[] {
 function OpponentHand({ count, label }: { count: number; label: string }) {
   const shown = Math.min(count, 7);
   return (
-    <span className="flex items-center gap-1.5 text-xs text-slate-400" title={label}>
+    <span className="flex items-center gap-1.5 text-xs text-amber-100/60" title={label}>
       <span aria-hidden="true" className="relative flex h-7 items-end" style={{ width: `${12 + shown * 7}px` }}>
         {Array.from({ length: shown }, (_, i) => {
           const spread = shown > 1 ? i / (shown - 1) - 0.5 : 0;
@@ -227,7 +227,7 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
       <div className="flex min-h-0 items-center justify-center gap-1 py-1 sm:gap-2">
         {/* Vertical on phones so the label fits its narrow gutter; a dark pill keeps
             it legible over the arena decorations behind it. */}
-        <span className="relative z-10 w-4 shrink-0 self-stretch overflow-hidden text-ellipsis whitespace-nowrap rotate-180 rounded bg-slate-950/70 py-0.5 text-center text-[7px] font-semibold uppercase tracking-tight text-slate-300 [writing-mode:vertical-rl] sm:w-14 sm:self-auto sm:rotate-0 sm:px-1 sm:py-0.5 sm:text-right sm:text-[9px] sm:tracking-widest sm:[writing-mode:horizontal-tb] md:w-16 lg:w-20 lg:text-[10px]">
+        <span className="relative z-10 w-4 shrink-0 self-stretch overflow-hidden text-ellipsis whitespace-nowrap rotate-180 rounded border border-amber-900/50 bg-black/60 py-0.5 text-center text-[7px] font-semibold uppercase tracking-tight text-amber-100/80 shadow-[0_2px_6px_rgba(0,0,0,0.5)] [writing-mode:vertical-rl] sm:w-14 sm:self-auto sm:rotate-0 sm:px-1 sm:py-0.5 sm:text-right sm:text-[9px] sm:tracking-widest sm:[writing-mode:horizontal-tb] md:w-16 lg:w-20 lg:text-[10px]">
           {laneLabel(lane)}
         </span>
         <div className="flex h-full min-h-0 flex-1 items-stretch justify-center gap-1 sm:gap-2">
@@ -278,9 +278,9 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
       {/* Opponent bar */}
-      <div className="flex shrink-0 items-center justify-between border-b border-slate-800 bg-slate-950/60 px-4 py-2">
+      <div className="navia-surface relative z-10 flex shrink-0 items-center justify-between border-b border-amber-800/60 px-4 py-2 shadow-[0_4px_12px_rgba(0,0,0,0.5)]">
         <div className="flex items-center gap-3">
-          <span className="font-semibold text-slate-200">{foe.name}</span>
+          <span className="font-semibold text-amber-100">{foe.name}</span>
           <OpponentHand count={foe.hand.length} label={t('cards_in_hand', { n: foe.hand.length })} />
           <DrawPile count={deckSize(foe)} label={t('deck_pile', { n: deckSize(foe) })} />
         </div>
@@ -290,11 +290,7 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
           onClick={clickFoeNexus}
           disabled={!nexusTargetable}
           aria-label={t('a11y_nexus', { name: foe.name, hp: foe.nexusHp })}
-          className={`relative rounded-lg border px-3 py-1 text-sm font-bold ${nexusFx[foe.id]?.kind === 'damage' ? 'animate-hit' : ''} ${foe.nexusHp <= NEXUS_DANGER_HP ? 'nexus-danger' : ''} ${
-            nexusTargetable
-              ? 'cursor-pointer border-red-500 bg-red-950 text-red-200 ring-2 ring-red-500'
-              : 'border-slate-700 bg-slate-900 text-red-300'
-          }`}
+          className={`nexus-badge ${nexusTargetable ? 'nexus-badge--target' : ''} ${nexusFx[foe.id]?.kind === 'damage' ? 'animate-hit' : ''} ${foe.nexusHp <= NEXUS_DANGER_HP ? 'nexus-danger' : ''}`}
           title={t('nexus_title')}
         >
           <span className="inline-flex items-center gap-1"><NexusHeartIcon className="h-3.5 w-3.5" /> {foe.nexusHp}</span>
@@ -343,8 +339,8 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
           {renderLane('foe', 'vanguard')}
 
           {/* Mid controls */}
-          <div className="my-1 flex items-center justify-center gap-4 border-y border-amber-900/40 bg-slate-950/80 backdrop-blur-md py-1.5 shadow-lg">
-            <span className="text-xs text-slate-200">
+          <div className="navia-surface my-1 flex items-center justify-center gap-4 border-y border-amber-800/60 py-1.5 shadow-[0_6px_16px_rgba(0,0,0,0.55)]">
+            <span className="text-xs text-amber-100/80">
               {t('turn_label', { n: state.turn })} ·{' '}
               <span className="font-semibold text-amber-300">
                 {state.phase === 'main' ? t('phase_main') : t('phase_combat')}
@@ -355,7 +351,7 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
                 onClick={() => act({ type: 'ENTER_COMBAT', player: me.id })}
                 disabled={!canAct}
                 title={hint === 'combat' ? t('hint_combat') : undefined}
-                className={`rounded bg-red-800 px-3 py-1 text-xs font-semibold text-red-100 hover:bg-red-700 disabled:opacity-40 shadow ${hint === 'combat' ? 'btn-hint' : ''}`}
+                className={`navia-btn navia-btn--blood navia-btn--sm ${hint === 'combat' ? 'btn-hint' : ''}`}
               >
                 {t('btn_combat')}
               </button>
@@ -364,7 +360,7 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
               onClick={() => act({ type: 'END_TURN', player: me.id })}
               disabled={!canAct}
               title={hint === 'end' ? t('hint_end_turn') : undefined}
-              className={`rounded bg-slate-700 px-3 py-1 text-xs font-semibold text-slate-100 hover:bg-slate-600 disabled:opacity-40 shadow ${hint === 'end' ? 'btn-hint' : ''}`}
+              className={`navia-btn navia-btn--sm ${hint === 'end' ? 'btn-hint' : ''}`}
             >
               {t('btn_endturn')}
             </button>
@@ -378,26 +374,26 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
 
         {/* Selected-unit action bar — an overlay, so it never resizes the board. */}
         {selection.mode === 'unit' && selectedUnit && selectedUnitCard && (
-          <div className="absolute inset-x-0 bottom-0 z-20 flex flex-wrap items-center justify-center gap-3 border-t border-amber-900/50 bg-slate-950/90 py-2 px-4 text-xs shadow-xl backdrop-blur-md">
+          <div className="navia-surface absolute inset-x-0 bottom-0 z-20 flex flex-wrap items-center justify-center gap-3 border-t border-amber-800/60 px-4 py-2 text-xs shadow-[0_-6px_18px_rgba(0,0,0,0.55)]">
           <div className="flex items-center gap-2">
             <div className="h-10 w-8 shrink-0 overflow-hidden rounded border border-amber-500/60 shadow">
               <CardArt cardId={selectedUnitCard.id} className="h-full w-full object-cover object-[center_15%]" />
             </div>
             <div className="text-left">
               <span className="font-bold text-amber-100 block">{lx(selectedUnitCard.name)}</span>
-              <span className="inline-flex items-center gap-1 text-[10px] text-slate-300">
+              <span className="inline-flex items-center gap-1 text-[10px] text-stone-300">
                 <AttackIcon className="h-2.5 w-2.5" /> {selectedUnitCard.attack} ·
                 <ArmorIcon className="h-2.5 w-2.5" /> {selectedUnit.armor} ·
                 <HpIcon className="h-2.5 w-2.5" /> {selectedUnit.hp}/{selectedUnitCard.maxHp}
               </span>
             </div>
           </div>
-          {!selectedUnit.ready && <span className="text-slate-500 italic">{t('action_exhausted')}</span>}
+          {!selectedUnit.ready && <span className="italic text-stone-500">{t('action_exhausted')}</span>}
           {selectedUnitCard.dice?.activation && selectedUnit.ready && state.phase === 'combat' && (
             <button
               onClick={() => act({ type: 'ACTIVATE', player: me.id, unit: selection.ref })}
               disabled={me.mana < selectedUnitCard.dice.manaCost}
-              className="inline-flex items-center gap-1 rounded bg-emerald-800 px-3 py-1.5 font-semibold text-emerald-100 hover:bg-emerald-700 disabled:opacity-40 shadow"
+              className="navia-btn navia-btn--fire navia-btn--sm"
             >
               <img src="/art/icons/icon-dice.svg" alt="" aria-hidden="true" className="h-4 w-4" />
               {lx(selectedUnitCard.dice.label)} ({selectedUnitCard.dice.threshold}+, {selectedUnitCard.dice.manaCost}
@@ -409,20 +405,20 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
             !selectedUnit.movedThisTurn && (
               <button
                 onClick={() => setSelection({ mode: 'move', ref: selection.ref })}
-                className="rounded bg-sky-800 px-3 py-1.5 font-semibold text-sky-100 hover:bg-sky-700 shadow"
+                className="navia-btn navia-btn--sm"
               >
                 {t('action_move')}
               </button>
             )}
-          <button onClick={reset} className="rounded bg-slate-800 px-3 py-1.5 text-slate-300 hover:bg-slate-700 border border-slate-700">
+          <button onClick={reset} className="navia-btn navia-btn--sm opacity-80">
             {t('action_cancel')}
           </button>
         </div>
       )}
         {selection.mode === 'move' && (
-          <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-center gap-2 bg-slate-900/80 py-1.5 text-xs text-sky-200 backdrop-blur-md">
+          <div className="navia-surface absolute inset-x-0 bottom-0 z-20 flex items-center justify-center gap-2 border-t border-amber-800/60 py-1.5 text-xs text-amber-100">
             {t('move_hint')}
-            <button onClick={reset} className="rounded bg-slate-700 px-2 py-1 text-slate-200 hover:bg-slate-600">
+            <button onClick={reset} className="navia-btn navia-btn--sm">
               {t('action_cancel')}
             </button>
           </div>
@@ -430,17 +426,17 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
       </div>
 
       {/* Player bar + hand */}
-      <div className="relative flex min-h-[12rem] min-w-0 shrink grow-0 basis-[clamp(18rem,38dvh,24rem)] flex-col overflow-hidden border-t border-slate-800 bg-slate-950/60 px-4 py-2">
+      <div className="hand-tray relative flex min-h-[12rem] min-w-0 shrink grow-0 basis-[clamp(18rem,38dvh,24rem)] flex-col overflow-hidden border-t border-amber-800/60 px-4 py-2">
         <div className="mb-2 flex shrink-0 items-center justify-between gap-2">
           <span className="flex min-w-0 items-center gap-2">
-            <span className="truncate font-semibold text-slate-200">{me.name}</span>
+            <span className="truncate font-semibold text-amber-100">{me.name}</span>
             {onShowLog && (
               <button
                 type="button"
                 onClick={onShowLog}
                 title={t('log_show')}
                 aria-label={t('log_show')}
-                className="shrink-0 rounded-md border border-slate-700 bg-slate-900 p-1 hover:bg-slate-800 lg:hidden"
+                className="navia-btn navia-btn--sm shrink-0 !p-1 lg:hidden"
               >
                 <img src="/art/icons/icon-scroll.svg" alt="" aria-hidden="true" className="h-4 w-4" />
               </button>
@@ -451,7 +447,7 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
             <DrawPile count={deckSize(me)} label={t('deck_pile', { n: deckSize(me) })} />
             <span
               title={me.nexusHp <= NEXUS_DANGER_HP ? t('nexus_danger') : undefined}
-              className={`relative rounded-lg border border-slate-700 bg-slate-900 px-3 py-1 text-sm font-bold text-red-300 ${nexusFx[me.id]?.kind === 'damage' ? 'animate-hit' : ''} ${me.nexusHp <= NEXUS_DANGER_HP ? 'nexus-danger' : ''}`}
+              className={`nexus-badge ${nexusFx[me.id]?.kind === 'damage' ? 'animate-hit' : ''} ${me.nexusHp <= NEXUS_DANGER_HP ? 'nexus-danger' : ''}`}
             >
               <span className="inline-flex items-center gap-1"><NexusHeartIcon className="h-3.5 w-3.5" /> {me.nexusHp}</span>
               <FloatingPopup popup={nexusFx[me.id]} className="-top-2" />
@@ -464,7 +460,7 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
           onClickCapture={handScroll.onClickCapture}
           className="no-scrollbar relative z-10 flex min-h-0 min-w-0 w-full flex-1 cursor-grab items-stretch gap-3 overflow-x-auto overflow-y-hidden px-4 pb-4 pt-14 active:cursor-grabbing sm:gap-4"
         >
-          {me.hand.length === 0 && <span className="py-6 text-xs text-slate-500">{t('hand_empty')}</span>}
+          {me.hand.length === 0 && <span className="py-6 text-xs text-amber-100/40">{t('hand_empty')}</span>}
           {me.hand.map((cardId, i) => (
             // `contents` keeps the flex layout; the wrapper only listens for the hold preview.
             <div key={handKeys[i]} className="contents" {...previewGesture({ cardId }, { hover: false })}>
@@ -482,7 +478,7 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
         {selectedHandCard && (
           <p
             className={`pointer-events-none absolute inset-x-0 bottom-0.5 z-20 text-center text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] ${
-              canAffordSelected ? 'text-slate-300' : 'text-red-400'
+              canAffordSelected ? 'text-amber-100/80' : 'text-red-300'
             }`}
           >
             {!canAffordSelected
@@ -501,10 +497,10 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
             role="dialog"
             aria-modal="true"
             aria-labelledby="dice-prompt-title"
-            className="w-80 rounded-xl border border-slate-600 bg-slate-900 p-4 text-center shadow-2xl"
+            className="menu-panel w-80 max-w-[calc(100vw-2rem)] p-5 text-center"
           >
             <p id="dice-prompt-title" className="mb-1 font-semibold text-amber-100">{lx(dicePromptCard.name)}</p>
-            <p className="mb-3 text-xs text-slate-300">
+            <p className="mb-4 text-xs text-stone-300">
               {t('dice_prompt', {
                 label: lx(dicePromptCard.dice.label),
                 t: effectiveThreshold(me.lanes[selection.attacker.lane][selection.attacker.slot]!),
@@ -517,7 +513,7 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
                 onClick={() =>
                   act({ type: 'ATTACK', player: me.id, attacker: selection.attacker, target: selection.target, useDice: false })
                 }
-                className="rounded bg-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-100 hover:bg-slate-600"
+                className="navia-btn navia-btn--sm"
               >
                 {t('dice_basic')}
               </button>
@@ -525,11 +521,11 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
                 onClick={() =>
                   act({ type: 'ATTACK', player: me.id, attacker: selection.attacker, target: selection.target, useDice: true })
                 }
-                className="rounded bg-amber-700 px-3 py-1.5 text-xs font-semibold text-amber-50 hover:bg-amber-600"
+                className="navia-btn navia-btn--fire navia-btn--sm"
               >
                 {t('dice_roll_btn', { n: dicePromptCard.dice.manaCost })}
               </button>
-              <button onClick={reset} className="rounded bg-slate-800 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-700">
+              <button onClick={reset} className="navia-btn navia-btn--sm opacity-80">
                 {t('action_cancel')}
               </button>
             </div>

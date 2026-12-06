@@ -95,28 +95,29 @@ export function DeckBuilder({ onBack }: { onBack: () => void }) {
     <div className="flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-2xl p-6">
         <div className="menu-panel p-6">
-          <h2 className="text-2xl font-bold text-amber-100">{t('decks_title')}</h2>
-          <p className="mt-1 text-xs text-slate-400">
+          <h2 className="navia-heading text-2xl font-bold">{t('decks_title')}</h2>
+          <p className="mt-1 text-xs text-stone-400">
             {t('decks_hint')}
           </p>
 
           <button
             onClick={() => openEditor()}
-            className="mt-4 w-full rounded-xl bg-amber-700 px-4 py-3 font-semibold text-amber-50 hover:bg-amber-600"
+            className="navia-btn navia-btn--fire mt-4 w-full py-3 text-sm"
           >
             {t('decks_new')}
           </button>
 
           <div className="mt-4 space-y-2">
-            {decks.length === 0 && <p className="text-sm text-slate-500">{t('decks_none')}</p>}
+            {decks.length === 0 && <p className="text-sm text-stone-500">{t('decks_none')}</p>}
             {decks.map((deck) => (
-              <div key={deck.id} className="flex items-center gap-3 rounded-xl border border-slate-700 bg-slate-900/70 px-4 py-3">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-slate-100">
+              <div key={deck.id} className="menu-button flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+                {/* On phones the name takes its own line and the buttons wrap under it. */}
+                <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
+                  <p className="truncate font-semibold text-amber-100">
                     {deck.name}{' '}
-                    {active === deck.id && <span className="text-xs font-normal text-emerald-400">{t('decks_active')}</span>}
+                    {active === deck.id && <span className="text-xs font-normal text-amber-400">{t('decks_active')}</span>}
                   </p>
-                  <p className="text-xs text-slate-500">{t('decks_cards', { n: deck.cards.length })}</p>
+                  <p className="text-xs text-stone-500">{t('decks_cards', { n: deck.cards.length })}</p>
                 </div>
                 {active !== deck.id && (
                   <button
@@ -124,14 +125,14 @@ export function DeckBuilder({ onBack }: { onBack: () => void }) {
                       setActiveDeckId(deck.id);
                       setActive(deck.id);
                     }}
-                    className="rounded bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-emerald-100 hover:bg-emerald-700"
+                    className="navia-btn navia-btn--fire navia-btn--sm"
                   >
                     {t('decks_set_active')}
                   </button>
                 )}
                 <button
                   onClick={() => openEditor(deck)}
-                  className="rounded bg-slate-700 px-3 py-1.5 text-xs text-slate-100 hover:bg-slate-600"
+                  className="navia-btn navia-btn--sm"
                 >
                   {t('decks_edit')}
                 </button>
@@ -148,7 +149,7 @@ export function DeckBuilder({ onBack }: { onBack: () => void }) {
                       showToast(e instanceof Error ? e.message : String(e));
                     }
                   }}
-                  className="rounded bg-red-900 px-3 py-1.5 text-xs text-red-200 hover:bg-red-800"
+                  className="navia-btn navia-btn--blood navia-btn--sm"
                 >
                   {t('decks_delete')}
                 </button>
@@ -194,15 +195,15 @@ function DeckEditor({
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="mx-auto w-full max-w-5xl p-6">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="mx-auto w-full max-w-5xl p-4 sm:p-6">
+        <div className="menu-panel sticky top-0 z-20 flex flex-wrap items-center gap-3 px-4 py-3">
           <input
             value={draft.name}
             onChange={(e) => setDraft({ ...draft, name: e.target.value })}
             maxLength={30}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-semibold text-slate-100 outline-none focus:border-amber-500"
+            className="navia-input font-semibold"
           />
-          <span className={`text-sm font-bold ${cards.length > DECK_MAX ? 'text-red-400' : 'text-slate-300'}`}>
+          <span className={`text-sm font-bold ${cards.length > DECK_MAX ? 'text-red-400' : 'text-amber-100/80'}`}>
             {t('editor_count', { n: cards.length, min: DECK_MIN, max: DECK_MAX })}
           </span>
           <span className="text-xs text-red-400">{error ? errorText(lang, error.code, error.params) : ''}</span>
@@ -210,13 +211,13 @@ function DeckEditor({
             <button
               onClick={onSave}
               disabled={!!error || busy}
-              className="rounded-lg bg-amber-700 px-4 py-2 text-sm font-semibold text-amber-50 hover:bg-amber-600 disabled:opacity-40"
+              className="navia-btn navia-btn--fire"
             >
               {t('editor_save')}
             </button>
             <button
               onClick={() => setDraft(null)}
-              className="rounded-lg bg-slate-700 px-4 py-2 text-sm text-slate-100 hover:bg-slate-600"
+              className="navia-btn"
             >
               {t('action_cancel')}
             </button>
@@ -228,20 +229,23 @@ function DeckEditor({
             const count = draft.counts[card.id] ?? 0;
             return (
               <div key={card.id} className="flex flex-col items-center gap-1">
-                <CardFace cardId={card.id} affordable={count > 0} onClick={() => bump(card.id, +1)} />
-                <div className="flex items-center gap-2 text-sm">
+                {/* CardFace takes its height from the parent (it sizes to the hand tray in play). */}
+                <div className="h-44 sm:h-52">
+                  <CardFace cardId={card.id} affordable={count > 0} onClick={() => bump(card.id, +1)} />
+                </div>
+                <div className="navia-chip gap-2 !px-1 py-0.5 text-sm">
                   <button
                     onClick={() => bump(card.id, -1)}
-                    className="h-6 w-6 rounded bg-slate-700 font-bold text-slate-100 hover:bg-slate-600"
+                    className="navia-btn navia-btn--sm h-7 w-7 !p-0"
                   >
                     −
                   </button>
-                  <span className={`w-8 text-center font-bold ${count > 0 ? 'text-amber-200' : 'text-slate-600'}`}>
+                  <span className={`w-8 text-center font-bold ${count > 0 ? 'text-amber-200' : 'text-stone-600'}`}>
                     {count}/{MAX_COPIES}
                   </span>
                   <button
                     onClick={() => bump(card.id, +1)}
-                    className="h-6 w-6 rounded bg-slate-700 font-bold text-slate-100 hover:bg-slate-600"
+                    className="navia-btn navia-btn--sm h-7 w-7 !p-0"
                   >
                     +
                   </button>
@@ -259,7 +263,7 @@ function DeckEditor({
 function Center({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center p-6">
-      <div className="menu-panel p-6 text-sm text-slate-400">{children}</div>
+      <div className="menu-panel p-6 text-sm text-stone-400">{children}</div>
     </div>
   );
 }

@@ -2,7 +2,8 @@
 
 * `navia-logo.webp` — plné maľované logo so zvieracími hlavami a ohnivým
   nápisom „NAVIA“, použité v hlavnom menu (`src/App.tsx`). Je exportované
-  zo zdrojového PNG na šírku 1200 px ako WebP s kvalitou 85.
+  zo zdrojového PNG na šírku 1024 px (2× najväčšia zobrazená šírka 512 px)
+  ako WebP s kvalitou 82; `index.html` ho prednačítava.
 * `../../icons/icon-512.png` — kanonický štvorcový erb s ohnivým „N“. Používa
   sa v hlavičke a ako zdroj všetkých favicon, PWA a Android ikon.
 * Android splash je udržiavateľný XML drawable
@@ -13,7 +14,7 @@
 ## Nahradenie loga a ikon
 
 1. Plné logo optimalizuj cez sharp:
-   `.resize({ width: 1200 }).webp({ quality: 85, alphaQuality: 100 })`
+   `.resize({ width: 1024 }).webp({ quality: 82, alphaQuality: 90, effort: 6 })`
    a ulož ako `navia-logo.webp`.
 2. Nahraď `public/icons/icon-512.png` štvorcovým PNG s priehľadnosťou.
 3. Spusti `npm run icons`. Generátor vytvorí všetky menšie webové ikony,

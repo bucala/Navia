@@ -1,6 +1,9 @@
 // Replaced after each production build so every release installs a fresh SW.
 const CACHE_NAME = 'navia-app-__NAVIA_BUILD_ID__';
-const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-32.png'];
+// The build stamps every hashed JS/CSS chunk in here, so all screens (each
+// lazily loaded) work offline right after the first install.
+const BUILD_ASSETS = /*__NAVIA_ASSETS__*/ [];
+const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-32.png', ...BUILD_ASSETS];
 // Only static assets are runtime-cached — arbitrary paths and query variants
 // must never fill storage. Art isn't build-hashed, but the cache name changes
 // with every release, so a redeploy always refetches it.

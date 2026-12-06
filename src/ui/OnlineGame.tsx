@@ -38,7 +38,7 @@ function TurnClock({ deadline }: { deadline?: number }) {
   if (!deadline) return null;
   const seconds = Math.max(0, Math.ceil((deadline - now) / 1_000));
   return (
-    <span className={`shrink-0 ${seconds <= 15 ? 'text-red-300' : 'text-slate-400'}`}>
+    <span className={`shrink-0 tabular-nums ${seconds <= 15 ? 'text-red-300' : 'text-amber-200/70'}`}>
       {seconds}s
     </span>
   );
@@ -140,46 +140,38 @@ export function OnlineGame({
 
   if (!roomId) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-4 px-4">
-        <h2 className="text-2xl font-bold text-amber-100">{t('online_title')}</h2>
-        <label className="flex w-72 flex-col gap-1 text-xs text-slate-400">
-          {t('online_name')}
-          <input
-            value={playerName}
-            onChange={(e) => setPlayerName(e.target.value)}
-            placeholder={t('you')}
-            maxLength={20}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
-          />
-        </label>
-        <button
-          onClick={quickPlay}
-          disabled={busy}
-          className="menu-button w-72 rounded-xl bg-amber-700 px-6 py-3 font-semibold text-amber-50 shadow-lg hover:bg-amber-600 disabled:opacity-50"
-        >
-          {t('online_quick')}
-        </button>
-        <button
-          onClick={createRoom}
-          disabled={busy}
-          className="menu-button w-72 rounded-xl bg-slate-700 px-6 py-3 font-semibold text-slate-100 shadow-lg hover:bg-slate-600 disabled:opacity-50"
-        >
-          {t('online_create')}
-        </button>
-        <div className="flex w-72 items-center gap-2">
-          <input
-            value={joinCode}
-            onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-            placeholder={t('online_code_ph')}
-            maxLength={12}
-            className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm uppercase tracking-widest text-slate-100 outline-none focus:border-amber-500"
-          />
-          <button
-            onClick={joinRoom}
-            className="rounded-lg bg-slate-700 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-slate-600"
-          >
-            {t('online_join')}
+      <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-3 py-6">
+        <div className="menu-panel flex w-full max-w-sm flex-col items-stretch gap-3 px-6 py-7">
+          <h2 className="navia-heading text-center text-2xl font-bold">{t('online_title')}</h2>
+          <label className="mt-2 flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-widest text-amber-200/70">
+            {t('online_name')}
+            <input
+              value={playerName}
+              onChange={(e) => setPlayerName(e.target.value)}
+              placeholder={t('you')}
+              maxLength={20}
+              className="navia-input normal-case tracking-normal"
+            />
+          </label>
+          <button onClick={quickPlay} disabled={busy} className="navia-btn navia-btn--fire mt-1 py-3 text-sm">
+            {t('online_quick')}
           </button>
+          <button onClick={createRoom} disabled={busy} className="navia-btn py-3 text-sm">
+            {t('online_create')}
+          </button>
+          <img src="/art/frames/ornament-divider.svg" alt="" aria-hidden="true" className="mx-auto my-1 h-3 w-32" />
+          <div className="flex items-center gap-2">
+            <input
+              value={joinCode}
+              onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+              placeholder={t('online_code_ph')}
+              maxLength={12}
+              className="navia-input min-w-0 flex-1 uppercase tracking-widest"
+            />
+            <button onClick={joinRoom} className="navia-btn">
+              {t('online_join')}
+            </button>
+          </div>
         </div>
         {toast && <Toast message={toast} />}
       </div>
@@ -255,45 +247,39 @@ function OnlineMatch({
 
   if (status === 'closed') {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3">
-        <p className="text-lg text-red-300">{t('conn_lost')}</p>
-        <button
-          onClick={() => window.location.reload()}
-          className="rounded-lg bg-amber-700 px-5 py-2 font-semibold text-amber-50 hover:bg-amber-600"
-        >
-          {t('retry')}
-        </button>
-        <button onClick={onLeave} className="navia-back-btn">
-          {t('back_menu')}
-        </button>
+      <div className="flex flex-1 flex-col items-center justify-center px-3">
+        <div className="menu-panel flex w-full max-w-sm flex-col items-center gap-4 px-6 py-7 text-center">
+          <p className="text-lg font-semibold text-red-300">{t('conn_lost')}</p>
+          <button onClick={() => window.location.reload()} className="navia-btn navia-btn--fire px-6">
+            {t('retry')}
+          </button>
+          <button onClick={onLeave} className="navia-back-btn">
+            {t('back_menu')}
+          </button>
+        </div>
       </div>
     );
   }
 
   if (!state || !seat) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-4 px-4">
-        <p className="text-sm text-slate-400">
-          {status === 'connecting' ? t('waiting_connect') : quickMatch ? t('waiting_search') : t('waiting_friend')}
-        </p>
-        <p className="text-4xl font-bold tracking-[0.3em] text-amber-200">{roomId}</p>
-        <div className="flex w-full max-w-md items-center gap-2">
-          <input
-            readOnly
-            value={inviteLink}
-            className="min-w-0 flex-1 select-text rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300"
-          />
-          <button
-            onClick={copyLink}
-            className="rounded-lg bg-slate-700 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-slate-600"
-          >
-            {copied ? t('copied') : t('copy')}
+      <div className="flex flex-1 flex-col items-center justify-center px-3">
+        <div className="menu-panel flex w-full max-w-md flex-col items-center gap-4 px-6 py-7 text-center">
+          <p className="animate-pulse text-sm text-amber-100/80">
+            {status === 'connecting' ? t('waiting_connect') : quickMatch ? t('waiting_search') : t('waiting_friend')}
+          </p>
+          <p className="navia-heading text-4xl font-bold tracking-[0.3em]">{roomId}</p>
+          <div className="flex w-full items-center gap-2">
+            <input readOnly value={inviteLink} className="navia-input min-w-0 flex-1 select-text text-xs" />
+            <button onClick={copyLink} className="navia-btn">
+              {copied ? t('copied') : t('copy')}
+            </button>
+          </div>
+          <p className="text-xs text-amber-100/50">{t('waiting_share')}</p>
+          <button onClick={onLeave} className="navia-back-btn">
+            {t('back_menu')}
           </button>
         </div>
-        <p className="text-xs text-slate-500">{t('waiting_share')}</p>
-        <button onClick={onLeave} className="navia-back-btn">
-          {t('back_menu')}
-        </button>
         {toast && <Toast message={toast} />}
       </div>
     );
@@ -312,15 +298,11 @@ function OnlineMatch({
     <div className={`relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden ${shake ? 'shake' : ''}`}>
       <GameStatusOverlay
         announcement={turnStatus}
-        className={`${
-          myTurn
-            ? 'border-amber-700 bg-amber-950/90 text-amber-100'
-            : 'border-slate-700 bg-slate-950/90 text-slate-300'
-        }`}
+        className={myTurn ? 'border-amber-500/80 text-amber-100' : 'text-amber-100/70'}
       >
         <span className={`min-w-0 truncate ${pending ? 'animate-pulse' : ''}`}>{turnStatus}</span>
         <TurnClock deadline={state.turnDeadline} />
-        <span className="hidden shrink-0 text-slate-500 sm:inline">{t('room_label', { id: roomId })}</span>
+        <span className="hidden shrink-0 text-amber-100/40 sm:inline">{t('room_label', { id: roomId })}</span>
       </GameStatusOverlay>
       <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
         <Board state={state} dispatch={sendAction} viewpoint={seat} canAct={canAct} onShowLog={() => setLogOpen(true)} />

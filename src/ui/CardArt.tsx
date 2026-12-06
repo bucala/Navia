@@ -31,6 +31,8 @@ export function CardArt({ cardId, className = '', glyphClass = 'text-3xl' }: Pro
       src={card.art}
       alt={lx(card.name)}
       draggable={false}
+      loading="lazy"
+      decoding="async"
       className={`object-cover object-[center_15%] ${className}`}
       onError={() => {
         setBroken(true);

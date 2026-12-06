@@ -53,6 +53,26 @@ teda dočasne odkaz mať nemusí).
   ťahov. Víťazstvo sprevádza fanfára a iskry, porážku pochmúrny tón.
 
 ### Zmenené
+- Jednotný vizuálny štýl v celej hre: lišty hráčov, ruka, ovládanie ťahu,
+  priebeh zápasu, online lobby, Nastavenia, Balíčky, Rebríček, okno hodu
+  kockou, obrazovka odovzdania aj upozornenia majú rovnaký orechovo-bronzový
+  vzhľad ako menu namiesto sivomodrých prvkov. Spoločné triedy v
+  `src/styles.css` (`navia-btn` s variantmi `--fire`, `--blood`, `--sm`,
+  `navia-input`, `navia-chip`, `navia-surface`, `navia-toast`) nahrádzajú
+  jednorazové farby.
+- Vizuálne efekty: jemná zrnitá textúra dreva na paneloch a tlačidlách
+  (procedurálna, bez sťahovania), lišty vrhajú tiene do arény, jednotky na
+  ploche majú kontaktný tieň, ruka leží v tmavej drevenej priehlbine,
+  Nexus je zasadený ako drahokam a tlačidlá menu prebehne pri prejdení
+  myšou záblesk svetla.
+- Výkon: každá obrazovka je samostatný chunk a menu načíta len to, čo
+  potrebuje (úvodný JavaScript 441 kB → 205 kB, gzip 146 kB → 69 kB);
+  ostatné sa prednačítajú, keď je prehliadač nečinný. Service worker si pri
+  inštalácii uloží všetky chunky, takže všetky obrazovky fungujú offline
+  hneď po prvej návšteve. Logo v menu má 1024 px namiesto 1200 px
+  (297 kB → 177 kB) a prednačíta sa, arty kariet sa načítavajú lenivo,
+  pulzujúce zvýraznenia animujú len priehľadnosť (nie tieň) a zmizli
+  rozmazania pozadia, ktoré sú na mobiloch drahé.
 - Pravidlá, Nastavenia, Rebríček a Balíčky sa posúvajú po celej šírke
   obrazovky: tieň panelu sa už neorezáva do tmavých pruhov po stranách a
   posuvník je pri okraji okna. Posuvníky v celej hre majú bronzový vzhľad
@@ -86,6 +106,12 @@ teda dočasne odkaz mať nemusí).
   tmavého panelu.
 
 ### Opravené
+- Editor balíčkov zobrazuje karty v plnej veľkosti (zmenšovali sa na
+  64 px a prekrývali počítadlá) a panel s názvom a počtom kariet zostáva
+  pri posúvaní hore. Na mobile sa v zozname balíčkov už nestráca názov
+  balíčka za tlačidlami.
+- Ozdobná deliaca čiara pod logom a v paneloch bola neviditeľná (gradient
+  vodorovnej čiary sa nevykreslil) — teraz je vidieť celá.
 - `@capacitor/android` aktualizovaný na 8.5.3 (kritická zraniteľnosť
   GHSA-rvm3-566m-v7fv v 8.4.1).
 - Produkčný build vždy použije produkčný React, aj keď má shell nastavené
