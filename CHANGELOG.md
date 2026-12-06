@@ -17,6 +17,10 @@ teda dočasne odkaz mať nemusí).
   frakcií. Balíčky sa po prihlásení a pri každej úprave ukladajú aj
   lokálne, takže výber funguje offline. Kto nemá uložený žiadny balíček,
   začne hrať hneď so štartovacím ako doteraz.
+- Náhľad balíčka: kliknutím na balíček (pri výbere pred zápasom aj v
+  zozname v menu Balíčky) sa zobrazí jeho obsah — dlaždice kariet s artom,
+  cenou a počtom kópií, krivka many, počet jednotiek a kúziel a priemerná
+  cena. Ťuknutím na dlaždicu sa zobrazí celá karta.
 - Tri nové karty Lávového dvora: **Salamandra, Duch Výhne**, **Vták Ohnivák**
   a **Meša, Agniho Baran** (aj s artom, výrezom hlavy a príbehom v Sieni
   Božstiev).

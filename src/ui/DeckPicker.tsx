@@ -4,6 +4,7 @@ import type { Faction } from '../game/types';
 import { useLang } from '../i18n';
 import { cachedDecks } from '../net/deckCache';
 import { activeDeckId } from '../net/profile';
+import { DeckPreview } from './DeckPreview';
 
 /** The chosen cards for one seat; undefined means the starter deck. */
 export type DeckChoice = string[] | undefined;
@@ -57,21 +58,27 @@ export function DeckPicker({ seats, onStart }: { seats: string[]; onStart: (deck
                 <legend className="mb-2 text-[11px] font-bold uppercase tracking-widest text-amber-200/70">{seat}</legend>
               )}
               <div className="flex flex-col gap-2">
-                {options.map((deck) => (
-                  <button
-                    key={deck.id ?? 'starter'}
-                    type="button"
-                    aria-pressed={picked[seatIndex] === deck.id}
-                    onClick={() => setPicked((prev) => prev.map((id, i) => (i === seatIndex ? deck.id : id)))}
-                    className="menu-button w-full px-4 py-2.5 text-left"
-                  >
-                    <span className="flex items-baseline justify-between gap-2">
-                      <span className="truncate font-semibold text-amber-100">{deck.name}</span>
-                      <span className="shrink-0 text-xs text-stone-400">{t('decks_cards', { n: deck.cards.length })}</span>
-                    </span>
-                    <FactionMix cards={deck.cards} />
-                  </button>
-                ))}
+                {options.map((deck) => {
+                  const chosen = picked[seatIndex] === deck.id;
+                  return (
+                    <div key={deck.id ?? 'starter'} className="flex flex-col gap-2">
+                      <button
+                        type="button"
+                        aria-pressed={chosen}
+                        onClick={() => setPicked((prev) => prev.map((id, i) => (i === seatIndex ? deck.id : id)))}
+                        className="menu-button w-full px-4 py-2.5 text-left"
+                      >
+                        <span className="flex items-baseline justify-between gap-2">
+                          <span className="truncate font-semibold text-amber-100">{deck.name}</span>
+                          <span className="shrink-0 text-xs text-stone-400">{t('decks_cards', { n: deck.cards.length })}</span>
+                        </span>
+                        <FactionMix cards={deck.cards} />
+                      </button>
+                      {/* The chosen deck opens up to show what's inside. */}
+                      {chosen && <DeckPreview cards={deck.cards} />}
+                    </div>
+                  );
+                })}
               </div>
             </fieldset>
           ))}

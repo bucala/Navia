@@ -6,6 +6,7 @@ import { activeDeckId, deckApi, setActiveDeckId, type Profile } from '../net/pro
 import { useProfileContext } from '../net/ProfileContext';
 import { errorText, useLang } from '../i18n';
 import { CardFace } from './CardFace';
+import { DeckPreview } from './DeckPreview';
 import { Toast, useToast } from './feedback';
 
 interface DeckSummary {
@@ -34,6 +35,7 @@ export function DeckBuilder({ onBack }: { onBack: () => void }) {
   const [active, setActive] = useState<string | null>(activeDeckId);
   const [busy, setBusy] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [openDeck, setOpenDeck] = useState<string | null>(null);
 
   useEffect(() => {
     if (!profile) return;
@@ -120,49 +122,65 @@ export function DeckBuilder({ onBack }: { onBack: () => void }) {
           <div className="mt-4 space-y-2">
             {decks.length === 0 && <p className="text-sm text-stone-500">{t('decks_none')}</p>}
             {decks.map((deck) => (
-              <div key={deck.id} className="menu-button flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
-                {/* On phones the name takes its own line and the buttons wrap under it. */}
-                <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
-                  <p className="truncate font-semibold text-amber-100">
-                    {deck.name}{' '}
-                    {active === deck.id && <span className="text-xs font-normal text-amber-400">{t('decks_active')}</span>}
-                  </p>
-                  <p className="text-xs text-stone-500">{t('decks_cards', { n: deck.cards.length })}</p>
-                </div>
-                {active !== deck.id && (
+              <div key={deck.id} className="flex flex-col gap-2">
+                <div className="menu-button flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+                  {/* On phones the name takes its own line and the buttons wrap under it.
+                      Clicking it opens the deck's contents below the row. */}
                   <button
-                    onClick={() => {
-                      setActiveDeckId(deck.id);
-                      setActive(deck.id);
-                    }}
-                    className="navia-btn navia-btn--fire navia-btn--sm"
+                    type="button"
+                    aria-expanded={openDeck === deck.id}
+                    aria-label={t('deckview_toggle', { name: deck.name })}
+                    onClick={() => setOpenDeck((open) => (open === deck.id ? null : deck.id))}
+                    className="group flex min-w-0 basis-full items-center gap-2 text-left sm:basis-0 sm:flex-1"
                   >
-                    {t('decks_set_active')}
+                    <span
+                      aria-hidden="true"
+                      className={`icon-mask icon-mask--chevron-right h-3 w-3 shrink-0 bg-amber-500 transition-transform ${openDeck === deck.id ? 'rotate-90' : ''}`}
+                    />
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold text-amber-100 group-hover:text-white">
+                        {deck.name}{' '}
+                        {active === deck.id && <span className="text-xs font-normal text-amber-400">{t('decks_active')}</span>}
+                      </span>
+                      <span className="block text-xs text-stone-500">{t('decks_cards', { n: deck.cards.length })}</span>
+                    </span>
                   </button>
-                )}
-                <button
-                  onClick={() => openEditor(deck)}
-                  className="navia-btn navia-btn--sm"
-                >
-                  {t('decks_edit')}
-                </button>
-                <button
-                  onClick={async () => {
-                    try {
-                      await deckApi('/api/decks/delete', profile, { deckId: deck.id });
-                      setDecks((prev) => prev.filter((d) => d.id !== deck.id));
-                      if (active === deck.id) {
-                        setActiveDeckId(null);
-                        setActive(null);
+                  {active !== deck.id && (
+                    <button
+                      onClick={() => {
+                        setActiveDeckId(deck.id);
+                        setActive(deck.id);
+                      }}
+                      className="navia-btn navia-btn--fire navia-btn--sm"
+                    >
+                      {t('decks_set_active')}
+                    </button>
+                  )}
+                  <button
+                    onClick={() => openEditor(deck)}
+                    className="navia-btn navia-btn--sm"
+                  >
+                    {t('decks_edit')}
+                  </button>
+                  <button
+                    onClick={async () => {
+                      try {
+                        await deckApi('/api/decks/delete', profile, { deckId: deck.id });
+                        setDecks((prev) => prev.filter((d) => d.id !== deck.id));
+                        if (active === deck.id) {
+                          setActiveDeckId(null);
+                          setActive(null);
+                        }
+                      } catch (e) {
+                        showToast(e instanceof Error ? e.message : String(e));
                       }
-                    } catch (e) {
-                      showToast(e instanceof Error ? e.message : String(e));
-                    }
-                  }}
-                  className="navia-btn navia-btn--blood navia-btn--sm"
-                >
-                  {t('decks_delete')}
-                </button>
+                    }}
+                    className="navia-btn navia-btn--blood navia-btn--sm"
+                  >
+                    {t('decks_delete')}
+                  </button>
+                </div>
+                {openDeck === deck.id && <DeckPreview cards={deck.cards} />}
               </div>
             ))}
           </div>
