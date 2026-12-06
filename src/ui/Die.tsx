@@ -16,7 +16,7 @@ function Pips({ value }: { value: number }) {
         <span
           key={i}
           className={`h-2 w-2 rounded-full ${
-            PIP_LAYOUT[value]?.includes(i) ? (value === 6 ? 'bg-red-600' : 'bg-slate-900') : ''
+            PIP_LAYOUT[value]?.includes(i) ? (value === 6 ? 'bg-red-600' : 'bg-stone-900') : ''
           }`}
         />
       ))}

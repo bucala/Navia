@@ -2,17 +2,31 @@ import { useCallback, useState } from 'react';
 import { applyAction, createGame } from '../game/engine';
 import type { Action, GameState } from '../game/types';
 import { errorText, useLang } from '../i18n';
+import { cachedDecks } from '../net/deckCache';
 import { Board } from './Board';
+import { DeckPicker, type DeckChoice } from './DeckPicker';
 import { GameOverlays, Toast, useDiceFeedback, useToast, WinnerOverlay } from './feedback';
 import { LogPanel, useLogPanelState } from './LogPanel';
 import { useMatchStats } from './useMatchStats';
 
-/** Hot-seat Pass & Play — two players on one device. */
+/**
+ * Hot-seat Pass & Play — two players on one device. With saved decks on
+ * this device each player first picks one; otherwise both play the starter deck.
+ */
 export function LocalGame() {
-  const { lang, t } = useLang();
-  const [state, setState] = useState<GameState>(() =>
-    createGame(Math.random, [`${t('you')} 1`, `${t('you')} 2`]),
+  const { t } = useLang();
+  const names: [string, string] = [`${t('you')} 1`, `${t('you')} 2`];
+  const [decks, setDecks] = useState<[DeckChoice, DeckChoice] | null>(() =>
+    cachedDecks().length ? null : [undefined, undefined],
   );
+  if (!decks) return <DeckPicker seats={names} onStart={([a, b]) => setDecks([a, b])} />;
+  return <LocalMatch names={names} decks={decks} />;
+}
+
+function LocalMatch({ names, decks }: { names: [string, string]; decks: [DeckChoice, DeckChoice] }) {
+  const { lang, t } = useLang();
+  // Rematches keep both players' deck choices.
+  const [state, setState] = useState<GameState>(() => createGame(Math.random, names, decks));
   const [handoff, setHandoff] = useState(false);
   const { toast, showToast } = useToast();
   const { diceEvent, shake } = useDiceFeedback(state);
@@ -35,7 +49,7 @@ export function LocalGame() {
   );
 
   const newGame = () => {
-    setState(createGame(Math.random, [`${t('you')} 1`, `${t('you')} 2`]));
+    setState(createGame(Math.random, names, decks));
     setHandoff(false);
   };
 
@@ -55,18 +69,17 @@ export function LocalGame() {
       <GameOverlays diceEvent={diceEvent} />
 
       {handoff && !state.winner && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950">
-          <img src="/art/icons/icon-refresh.svg" alt="" aria-hidden="true" className="h-14 w-14" />
-          <p className="mt-3 text-lg text-slate-200">
-            {t('handoff_pass')}{' '}
-            <span className="font-bold text-amber-200">{state.players[state.active].name}</span>.
-          </p>
-          <button
-            onClick={() => setHandoff(false)}
-            className="mt-6 rounded-lg bg-amber-700 px-6 py-2 font-semibold text-amber-50 hover:bg-amber-600"
-          >
-            {t('handoff_ready')}
-          </button>
+        <div className="app-bg fixed inset-0 z-50 flex items-center justify-center bg-[#d6caaf] p-4">
+          <div className="menu-panel flex w-full max-w-sm flex-col items-center px-6 py-8 text-center">
+            <img src="/art/icons/icon-refresh.svg" alt="" aria-hidden="true" className="h-14 w-14 drop-shadow-lg" />
+            <p className="mt-4 text-lg text-stone-200">
+              {t('handoff_pass')}{' '}
+              <span className="navia-heading font-bold">{state.players[state.active].name}</span>.
+            </p>
+            <button autoFocus onClick={() => setHandoff(false)} className="navia-btn navia-btn--fire mt-6 px-6 py-2.5 text-sm">
+              {t('handoff_ready')}
+            </button>
+          </div>
         </div>
       )}
 

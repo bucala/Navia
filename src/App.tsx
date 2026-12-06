@@ -1,17 +1,51 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useLang } from './i18n';
 import type { StringKey } from './i18n/strings';
 import { useProfileContext } from './net/ProfileContext';
-import { AiGame } from './ui/AiGame';
-import { Codex } from './ui/Codex';
-import { DeckBuilder } from './ui/DeckBuilder';
-import { HowToPlay } from './ui/HowToPlay';
-import { Leaderboard } from './ui/Leaderboard';
-import { LocalGame } from './ui/LocalGame';
-import { OnlineGame } from './ui/OnlineGame';
-import { Settings } from './ui/Settings';
+import { useDeckSync } from './net/useDeckSync';
 import { setMuted, useMuted } from './ui/sfx';
 import { activateUpdate, subscribeToUpdate } from './pwa';
+
+// Every screen is its own chunk, so the first paint only ships the menu.
+// They are prefetched once the browser is idle (see App), which keeps
+// screen changes instant and lets the service worker cache them for offline.
+const SCREEN_LOADERS = {
+  ai: () => import('./ui/AiGame'),
+  local: () => import('./ui/LocalGame'),
+  online: () => import('./ui/OnlineGame'),
+  codex: () => import('./ui/Codex'),
+  decks: () => import('./ui/DeckBuilder'),
+  ranking: () => import('./ui/Leaderboard'),
+  settings: () => import('./ui/Settings'),
+  rules: () => import('./ui/HowToPlay'),
+};
+const AiGame = lazy(() => SCREEN_LOADERS.ai().then((m) => ({ default: m.AiGame })));
+const LocalGame = lazy(() => SCREEN_LOADERS.local().then((m) => ({ default: m.LocalGame })));
+const OnlineGame = lazy(() => SCREEN_LOADERS.online().then((m) => ({ default: m.OnlineGame })));
+const Codex = lazy(() => SCREEN_LOADERS.codex().then((m) => ({ default: m.Codex })));
+const DeckBuilder = lazy(() => SCREEN_LOADERS.decks().then((m) => ({ default: m.DeckBuilder })));
+const Leaderboard = lazy(() => SCREEN_LOADERS.ranking().then((m) => ({ default: m.Leaderboard })));
+const Settings = lazy(() => SCREEN_LOADERS.settings().then((m) => ({ default: m.Settings })));
+const HowToPlay = lazy(() => SCREEN_LOADERS.rules().then((m) => ({ default: m.HowToPlay })));
+
+function prefetchScreens(): () => void {
+  const run = () => Object.values(SCREEN_LOADERS).forEach((load) => void load().catch(() => {}));
+  if ('requestIdleCallback' in window) {
+    const id = window.requestIdleCallback(run, { timeout: 4000 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const timer = setTimeout(run, 1500);
+  return () => clearTimeout(timer);
+}
+
+/** Shown for the moment a screen's chunk is still on its way. */
+function ScreenLoader() {
+  return (
+    <div className="flex flex-1 items-center justify-center" role="status" aria-busy="true">
+      <img src="/icons/icon-96.png" alt="" aria-hidden="true" className="h-12 w-12 animate-pulse rounded-xl shadow-[0_0_24px_rgba(249,115,22,0.45)]" />
+    </div>
+  );
+}
 
 type Screen =
   | 'menu'
@@ -65,7 +99,7 @@ function MenuButton({ item, onClick }: { item: MenuItem; onClick: () => void }) 
       />
       <span className="min-w-0">
         <span className="block font-semibold tracking-wide text-amber-100 sm:text-lg">{t(item.label)}</span>
-        <span className="block truncate text-xs text-slate-400 sm:text-sm">{t(item.desc)}</span>
+        <span className="block truncate text-xs text-stone-400 sm:text-sm">{t(item.desc)}</span>
       </span>
       <span
         aria-hidden="true"
@@ -86,6 +120,8 @@ export default function App() {
   const [onlineCleanup, setOnlineCleanup] = useState<(() => void) | null>(null);
   const [updateReady, setUpdateReady] = useState(false);
   useEffect(() => subscribeToUpdate(() => setUpdateReady(true)), []);
+  useEffect(() => prefetchScreens(), []);
+  useDeckSync();
   const toggleMute = () => setMuted(!muted);
   const toMenu = () => {
     if (screen === 'online' && onlineCleanup) {
@@ -100,8 +136,8 @@ export default function App() {
   }, []);
 
   return (
-    <div className="app-bg flex h-[100dvh] min-w-0 flex-col overflow-hidden text-slate-100">
-      <header className="flex items-center justify-between border-b border-amber-900/40 bg-stone-950/85 px-4 py-1.5 shadow-md">
+    <div className="app-bg flex h-[100dvh] min-w-0 flex-col overflow-hidden text-stone-100">
+      <header className="navia-surface relative z-10 flex items-center justify-between border-b border-amber-800/60 px-4 py-1.5 shadow-[0_4px_14px_rgba(0,0,0,0.55)]">
         <button onClick={toMenu} className="flex items-center gap-2 text-sm font-bold tracking-wide text-amber-200 hover:text-amber-100">
           <img src="/icons/icon-48.png" alt="" aria-hidden="true" className="h-6 w-6 rounded shadow" />
           Navia
@@ -184,7 +220,15 @@ export default function App() {
                   />
                 ))}
               </span>
-              <img src="/art/branding/navia-logo.webp" alt="Navia" className="menu-logo relative w-full" />
+              <img
+                src="/art/branding/navia-logo.webp"
+                alt="Navia"
+                width={1024}
+                height={683}
+                // React 18 drops the camelCase prop; the lowercase attribute reaches the DOM.
+                {...{ fetchpriority: 'high' }}
+                className="menu-logo relative h-auto w-full"
+              />
             </div>
             <img src="/art/frames/ornament-divider.svg" alt="" aria-hidden="true" className="h-3 w-40" />
             <div className="mt-6 flex w-full max-w-md flex-col gap-3">
@@ -213,27 +257,29 @@ export default function App() {
                 onClick={() => setScreen('local')}
               />
             </div>
-            <button onClick={toMenu} className="mt-4 text-xs text-slate-400 hover:text-slate-200">
+            <button onClick={toMenu} className="navia-back-btn mt-4">
               {t('back_menu')}
             </button>
           </div>
         </div>
       )}
 
-      {screen === 'single' && <AiGame key="single" />}
-      {screen === 'local' && <LocalGame key="local" />}
-      {screen === 'online' && (
-        <OnlineGame onExit={finishOnlineExit} registerCleanup={registerOnlineCleanup} />
-      )}
-      {screen === 'codex' && <Codex onBack={toMenu} />}
-      {screen === 'decks' && <DeckBuilder onBack={toMenu} />}
-      {screen === 'ranking' && <Leaderboard onBack={toMenu} />}
-      {screen === 'settings' && <Settings onBack={toMenu} />}
-      {screen === 'rules' && <HowToPlay onBack={toMenu} />}
+      <Suspense fallback={<ScreenLoader />}>
+        {screen === 'single' && <AiGame key="single" />}
+        {screen === 'local' && <LocalGame key="local" />}
+        {screen === 'online' && (
+          <OnlineGame onExit={finishOnlineExit} registerCleanup={registerOnlineCleanup} />
+        )}
+        {screen === 'codex' && <Codex onBack={toMenu} />}
+        {screen === 'decks' && <DeckBuilder onBack={toMenu} />}
+        {screen === 'ranking' && <Leaderboard onBack={toMenu} />}
+        {screen === 'settings' && <Settings onBack={toMenu} />}
+        {screen === 'rules' && <HowToPlay onBack={toMenu} />}
+      </Suspense>
       {updateReady && (
-        <div role="status" className="fixed bottom-3 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-lg border border-amber-600 bg-stone-950 px-4 py-3 text-sm text-amber-100 shadow-2xl">
+        <div role="status" className="navia-toast fixed bottom-3 left-1/2 z-50 flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-3 px-4 py-3 text-sm">
           <span>{t('update_ready')}</span>
-          <button onClick={activateUpdate} className="rounded bg-amber-700 px-3 py-1.5 font-semibold hover:bg-amber-600">
+          <button onClick={activateUpdate} className="navia-btn navia-btn--fire navia-btn--sm shrink-0">
             {t('update_apply')}
           </button>
         </div>

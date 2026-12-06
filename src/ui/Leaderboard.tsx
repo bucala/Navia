@@ -26,15 +26,15 @@ export function Leaderboard({ onBack }: { onBack: () => void }) {
     <div className="flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-lg p-6">
         <div className="menu-panel p-6">
-          <h2 className="text-2xl font-bold text-amber-100">{t('rank_title')}</h2>
-          {error && <p className="mt-4 text-sm text-slate-400">{t('rank_error')}</p>}
+          <h2 className="navia-heading text-2xl font-bold">{t('rank_title')}</h2>
+          {error && <p className="mt-4 text-sm text-stone-400">{t('rank_error')}</p>}
           {players && players.length === 0 && (
-            <p className="mt-4 text-sm text-slate-400">{t('rank_empty')}</p>
+            <p className="mt-4 text-sm text-stone-400">{t('rank_empty')}</p>
           )}
           {players && players.length > 0 && (
             <table className="mt-4 w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-700 text-left text-[11px] uppercase tracking-widest text-slate-500">
+                <tr className="border-b border-amber-800/60 text-left text-[11px] uppercase tracking-widest text-amber-200/60">
                   <th className="py-2 pr-2">#</th>
                   <th className="py-2">{t('rank_player')}</th>
                   <th className="py-2 text-right">ELO</th>
@@ -43,11 +43,11 @@ export function Leaderboard({ onBack }: { onBack: () => void }) {
               </thead>
               <tbody>
                 {players.map((p, i) => (
-                  <tr key={`${p.name}-${i}`} className="border-b border-slate-800/60">
-                    <td className="py-2 pr-2 font-bold text-amber-200">{i + 1}.</td>
-                    <td className="py-2 text-slate-100">{p.name}</td>
-                    <td className="py-2 text-right font-bold text-slate-100">{p.elo}</td>
-                    <td className="py-2 text-right text-slate-400">
+                  <tr key={`${p.name}-${i}`} className="border-b border-amber-900/30">
+                    <td className={`py-2 pr-2 font-bold ${['text-amber-300', 'text-stone-300', 'text-orange-400'][i] ?? 'text-amber-200/60'}`}>{i + 1}.</td>
+                    <td className="py-2 text-amber-50">{p.name}</td>
+                    <td className="py-2 text-right font-bold text-amber-100">{p.elo}</td>
+                    <td className="py-2 text-right text-stone-400">
                       <span className="text-emerald-400">{p.wins}</span> / <span className="text-red-400">{p.losses}</span>
                     </td>
                   </tr>

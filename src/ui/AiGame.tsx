@@ -3,8 +3,10 @@ import { chooseAiAction } from '../game/ai';
 import { applyAction, createGame } from '../game/engine';
 import type { Action, GameState } from '../game/types';
 import { errorText, useLang } from '../i18n';
+import { cachedDecks } from '../net/deckCache';
 import { getPlayerName } from '../net/profile';
 import { Board } from './Board';
+import { DeckPicker, type DeckChoice } from './DeckPicker';
 import {
   GameOverlays,
   GameStatusOverlay,
@@ -16,12 +18,27 @@ import {
 import { LogPanel, useLogPanelState } from './LogPanel';
 import { useMatchStats } from './useMatchStats';
 
-/** Single player vs the Arena Spirit (Duch Arény). */
+/**
+ * Single player vs the Arena Spirit (Duch Arény). With saved decks the
+ * player first picks one; without any the match starts on the starter deck.
+ */
 export function AiGame() {
+  const { t } = useLang();
+  const [choice, setChoice] = useState<{ deck: DeckChoice } | null>(() =>
+    cachedDecks().length ? null : { deck: undefined },
+  );
+  if (!choice) {
+    return <DeckPicker seats={[getPlayerName() || t('you')]} onStart={([deck]) => setChoice({ deck })} />;
+  }
+  return <AiMatch playerDeck={choice.deck} />;
+}
+
+function AiMatch({ playerDeck }: { playerDeck: DeckChoice }) {
   const { lang, t } = useLang();
+  // The Arena Spirit always plays the starter deck; rematches keep the player's choice.
   const makeGame = useCallback(
-    () => createGame(Math.random, [getPlayerName() || t('you'), t('ai_name')]),
-    [t],
+    () => createGame(Math.random, [getPlayerName() || t('you'), t('ai_name')], [playerDeck, undefined]),
+    [t, playerDeck],
   );
   const [state, setState] = useState<GameState>(makeGame);
   const { toast, showToast } = useToast();
@@ -65,7 +82,7 @@ export function AiGame() {
       {!myTurn && !state.winner && (
         <GameStatusOverlay
           announcement={t('ai_thinking')}
-          className="border-slate-700 bg-slate-950/90 text-slate-300"
+          className="text-amber-100/75"
         >
           <img
             src="/art/icons/icon-crystal-ball.svg"

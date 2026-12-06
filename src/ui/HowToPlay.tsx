@@ -6,7 +6,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-6 first:mt-0">
       <h2 className="text-lg font-bold text-amber-200">{title}</h2>
-      <div className="mt-1.5 space-y-2 text-sm leading-relaxed text-slate-300">{children}</div>
+      <div className="mt-1.5 space-y-2 text-sm leading-relaxed text-stone-300">{children}</div>
     </section>
   );
 }
@@ -28,7 +28,7 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
       <div className="mx-auto w-full max-w-2xl p-6">
         <div className="menu-panel p-6">
           <h1 className="text-2xl font-bold text-amber-100">{t('rules_title')}</h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-400">{t('rules_intro')}</p>
+          <p className="mt-2 text-sm leading-relaxed text-stone-400">{t('rules_intro')}</p>
 
           <Section title={t('rules_goal_title')}>
             <p>{t('rules_goal_body')}</p>

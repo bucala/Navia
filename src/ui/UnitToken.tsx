@@ -12,9 +12,9 @@ export type SlotHighlight = 'none' | 'place' | 'attack' | 'move' | 'selected';
 
 const HIGHLIGHT_RING: Record<SlotHighlight, string> = {
   none: '',
-  place: 'shadow-[0_0_15px_rgba(52,211,153,0.85)] border border-emerald-400 cursor-pointer scale-[1.02] transition-all duration-200',
+  place: 'shadow-[0_0_15px_rgba(52,211,153,0.85)] border border-emerald-400 cursor-pointer scale-[1.02] transition-[box-shadow,transform] duration-200',
   attack: 'shadow-[0_0_18px_rgba(239,68,68,0.9)] border border-red-500 cursor-pointer animate-pulse',
-  move: 'shadow-[0_0_15px_rgba(56,189,248,0.85)] border border-sky-400 cursor-pointer scale-[1.02] transition-all duration-200',
+  move: 'shadow-[0_0_15px_rgba(56,189,248,0.85)] border border-sky-400 cursor-pointer scale-[1.02] transition-[box-shadow,transform] duration-200',
   selected: 'shadow-[0_0_20px_rgba(251,191,36,0.95)] border-2 border-yellow-300 scale-105 z-10',
 };
 
@@ -77,7 +77,7 @@ export function UnitSlot({ unit, highlight, enemySide = false, fx, onClick, inte
       tabIndex={interactive ? undefined : -1}
       aria-label={action ? `${description}. ${action}` : description}
       aria-pressed={highlight === 'selected'}
-      className={`slot-alcove relative h-full min-h-0 min-w-0 aspect-[4/5] w-auto max-w-[4rem] flex-none rounded-lg bg-slate-950/70 shadow-[inset_0_2px_10px_rgba(0,0,0,0.75)] transition sm:max-w-[5rem] md:max-w-[5.75rem] lg:max-w-[7rem] ${HIGHLIGHT_RING[highlight]}`}
+      className={`slot-alcove relative h-full min-h-0 min-w-0 aspect-[4/5] w-auto max-w-[4rem] flex-none rounded-lg bg-stone-950/70 shadow-[inset_0_2px_10px_rgba(0,0,0,0.75)] transition sm:max-w-[5rem] md:max-w-[5.75rem] lg:max-w-[7rem] ${HIGHLIGHT_RING[highlight]}`}
     >
       <AnimatePresence>
         {unit && card && (
@@ -93,10 +93,10 @@ export function UnitSlot({ unit, highlight, enemySide = false, fx, onClick, inte
           >
             <CardArt cardId={card.id} className="absolute inset-0 h-full w-full" glyphClass="text-3xl" />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-1 pb-0.5 pt-3 text-center">
-              <p className="truncate text-[10px] leading-tight text-slate-100">{lx(card.name)}</p>
+              <p className="truncate text-[10px] leading-tight text-stone-100">{lx(card.name)}</p>
               <div className="flex justify-center gap-1 text-[11px] font-bold">
                 <span className="flex items-center gap-0.5 text-orange-300"><AttackIcon className="h-2.5 w-2.5" />{card.attack}</span>
-                {unit.armor > 0 && <span className="flex items-center gap-0.5 text-slate-300"><ArmorIcon className="h-2.5 w-2.5" />{unit.armor}</span>}
+                {unit.armor > 0 && <span className="flex items-center gap-0.5 text-stone-300"><ArmorIcon className="h-2.5 w-2.5" />{unit.armor}</span>}
                 <span className="flex items-center gap-0.5 text-red-400"><HpIcon className="h-2.5 w-2.5" />{unit.hp}</span>
               </div>
             </div>

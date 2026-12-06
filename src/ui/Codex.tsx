@@ -15,9 +15,9 @@ const FACTION_CHIP: Record<Faction, string> = {
 };
 
 const FACTION_BG: Record<Faction, string> = {
-  lava: 'from-red-950 via-slate-950 to-orange-950',
-  nature: 'from-emerald-950 via-slate-950 to-green-950',
-  celestial: 'from-sky-950 via-slate-950 to-indigo-950',
+  lava: 'from-red-950 via-stone-950 to-orange-950',
+  nature: 'from-emerald-950 via-stone-950 to-green-950',
+  celestial: 'from-sky-950 via-stone-950 to-indigo-950',
 };
 
 /**
@@ -49,25 +49,25 @@ export function Codex({ onBack }: { onBack: () => void }) {
     >
       <div className="relative h-[230px] w-full shrink-0">
         <CardArt cardId={entry.cardId} className="h-full w-full object-cover object-top" glyphClass="text-8xl" />
-        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-stone-950 via-stone-950/40 to-transparent" />
         <span className="absolute left-3 top-3 flex h-10 w-10 rotate-45 items-center justify-center rounded border border-cyan-200 bg-gradient-to-br from-cyan-400 to-blue-700 shadow-xl">
           <span className="-rotate-45 text-base font-extrabold text-white drop-shadow-md">{card.cost}</span>
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col p-4 bg-slate-950/90 border-t border-amber-900/20">
+      <div className="flex flex-1 flex-col p-4 bg-stone-950/90 border-t border-amber-900/20">
         <span className="text-center text-sm font-bold text-amber-100 tracking-wider border-b border-amber-900/30 pb-1.5 uppercase">
           {lx(card.name)}
         </span>
-        <p className="flex-1 mt-3 text-[11px] leading-relaxed text-slate-300 text-center italic px-1 font-medium">
+        <p className="flex-1 mt-3 text-[11px] leading-relaxed text-stone-300 text-center italic px-1 font-medium">
           {lx(card.text)}
         </p>
 
-        <div className="flex items-center justify-around bg-slate-900/80 rounded-xl py-1.5 px-4 mt-2 text-xs font-bold border border-slate-800/80 shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)]">
+        <div className="flex items-center justify-around bg-stone-900/80 rounded-xl py-1.5 px-4 mt-2 text-xs font-bold border border-stone-800/80 shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)]">
           {card.type === 'unit' ? (
             <>
               <span className="text-orange-400 flex items-center gap-1.5 drop-shadow"><AttackIcon className="h-4 w-4" /> <span className="text-sm font-extrabold">{card.attack}</span></span>
-              {card.armor > 0 && <span className="text-slate-300 flex items-center gap-1.5 drop-shadow"><ArmorIcon className="h-4 w-4" /> <span className="text-sm font-extrabold">{card.armor}</span></span>}
+              {card.armor > 0 && <span className="text-stone-300 flex items-center gap-1.5 drop-shadow"><ArmorIcon className="h-4 w-4" /> <span className="text-sm font-extrabold">{card.armor}</span></span>}
               <span className="text-red-500 flex items-center gap-1.5 drop-shadow"><HpIcon className="h-4 w-4" /> <span className="text-sm font-extrabold">{card.maxHp}</span></span>
             </>
           ) : (
@@ -81,7 +81,7 @@ export function Codex({ onBack }: { onBack: () => void }) {
   return (
     <div className="flex min-h-0 flex-1">
       {/* Character list */}
-      <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto border-r border-amber-900/40 bg-stone-950/80 md:flex">
+      <aside className="navia-surface hidden w-64 shrink-0 flex-col overflow-y-auto border-r border-amber-800/60 shadow-[6px_0_18px_rgba(0,0,0,0.45)] md:flex">
         <h2 className="border-b border-amber-900/30 px-3 py-2 text-xs font-bold uppercase tracking-widest text-amber-200/70">
           {t('codex_title')}
         </h2>
@@ -100,7 +100,7 @@ export function Codex({ onBack }: { onBack: () => void }) {
             </button>
           );
         })}
-        <div className="mt-auto p-3 border-t border-slate-900/60 bg-slate-950/50">
+        <div className="mt-auto p-3 border-t border-stone-900/60 bg-stone-950/50">
           <button onClick={onBack} className="navia-back-btn w-full justify-center">
             {t('back_menu')}
           </button>
@@ -108,7 +108,7 @@ export function Codex({ onBack }: { onBack: () => void }) {
       </aside>
 
       {/* Detail */}
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-slate-950/30">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-stone-950/30">
         <div className="mx-auto w-full max-w-4xl p-4 md:p-8">
           {/* Phones have no sidebar: pick a deity from a strip of head medallions. */}
           <nav aria-label={t('codex_title')} className="no-scrollbar -mx-4 mb-5 flex gap-2.5 overflow-x-auto px-4 pb-1 md:hidden">
@@ -150,7 +150,7 @@ export function Codex({ onBack }: { onBack: () => void }) {
                 </span>
                 {card.type === 'unit' && (
                   <>
-                    <span className="flex items-center gap-1 rounded-full border border-slate-700 bg-slate-900/90 px-3 py-1 text-slate-200 shadow-sm">
+                    <span className="navia-chip px-3 py-1 text-stone-200">
                       <AttackIcon className="h-3 w-3" /> {card.attack} · <HpIcon className="h-3 w-3" /> {card.maxHp}
                       {card.armor > 0 && (
                         <>
@@ -158,29 +158,29 @@ export function Codex({ onBack }: { onBack: () => void }) {
                         </>
                       )}
                     </span>
-                    <span className="rounded-full border border-slate-700 bg-slate-900/90 px-3 py-1 text-slate-200 shadow-sm">
+                    <span className="navia-chip px-3 py-1 text-stone-200">
                       {t(card.lane === 'vanguard' ? 'lane_vanguard' : 'lane_sanctum')}
                     </span>
                   </>
                 )}
               </div>
 
-              <h3 className="mt-6 text-xs font-extrabold uppercase tracking-widest text-amber-400/90 border-b border-slate-800/80 pb-1">
+              <h3 className="mt-6 text-xs font-extrabold uppercase tracking-widest text-amber-400/90 border-b border-stone-800/80 pb-1">
                 {t('codex_abilities')}
               </h3>
-              <p className="mt-2 text-sm md:text-base leading-relaxed text-slate-200 font-medium">{lx(card.text)}</p>
+              <p className="mt-2 text-sm md:text-base leading-relaxed text-stone-200 font-medium">{lx(card.text)}</p>
 
               {lore && (
                 <>
-                  <h3 className="mt-6 text-xs font-extrabold uppercase tracking-widest text-amber-400/90 border-b border-slate-800/80 pb-1">
+                  <h3 className="mt-6 text-xs font-extrabold uppercase tracking-widest text-amber-400/90 border-b border-stone-800/80 pb-1">
                     {t('codex_story')}
                   </h3>
-                  <p className="mt-2 text-sm md:text-base leading-relaxed text-slate-200">{lx(lore.story)}</p>
+                  <p className="mt-2 text-sm md:text-base leading-relaxed text-stone-200">{lx(lore.story)}</p>
 
-                  <h3 className="mt-6 text-xs font-extrabold uppercase tracking-widest text-amber-400/90 border-b border-slate-800/80 pb-1">
+                  <h3 className="mt-6 text-xs font-extrabold uppercase tracking-widest text-amber-400/90 border-b border-stone-800/80 pb-1">
                     {t('codex_culture')}
                   </h3>
-                  <p className="mt-2 text-sm md:text-base italic leading-relaxed text-slate-300">{lx(lore.culture)}</p>
+                  <p className="mt-2 text-sm md:text-base italic leading-relaxed text-stone-300">{lx(lore.culture)}</p>
                 </>
               )}
             </div>

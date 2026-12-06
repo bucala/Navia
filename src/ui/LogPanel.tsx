@@ -5,12 +5,12 @@ import { diceLabel, renderLogMsg, useLang } from '../i18n';
 function DiceLine({ event }: { event: Extract<LogEvent, { kind: 'dice' }> }) {
   const { lang, t } = useLang();
   return (
-    <div className="rounded bg-slate-800/80 px-2 py-1">
+    <div className="rounded-md border border-amber-900/40 bg-black/30 px-2 py-1 shadow-[inset_0_1px_3px_rgba(0,0,0,0.5)]">
       <span className="inline-flex items-center gap-1 text-amber-200">
         <img src="/art/icons/icon-dice.svg" alt="" aria-hidden="true" className="h-3.5 w-3.5" />
         {diceLabel(lang, event)}
       </span>{' '}
-      <span className="text-slate-300">
+      <span className="text-stone-300">
         [{event.rolls.join(', ')}] {t('vs_threshold', { t: event.threshold })} —{' '}
         {event.success ? (
           <span className="text-emerald-400">{t('roll_success')}</span>
@@ -63,7 +63,7 @@ export function LogPanel({
           onClick={() => setOpen(true)}
           title={t('log_show')}
           aria-label={t('log_show')}
-          className="hidden w-7 shrink-0 flex-col items-center justify-center border-l border-slate-700 bg-slate-950/95 text-slate-200 hover:bg-slate-900 lg:flex"
+          className="navia-surface hidden w-7 shrink-0 flex-col items-center justify-center border-l border-amber-900/50 text-amber-200/80 hover:text-amber-100 lg:flex"
         >
           <span aria-hidden="true" className="icon-mask icon-mask--chevron-left h-3 w-3 bg-current" />
         </button>
@@ -74,20 +74,20 @@ export function LogPanel({
   return (
     <aside
       aria-label={t('log_title')}
-      className="fixed inset-x-2 bottom-2 z-20 flex max-h-[45dvh] flex-col overflow-hidden rounded-lg border border-slate-700 bg-slate-950/95 shadow-2xl lg:static lg:inset-auto lg:z-auto lg:max-h-none lg:w-72 lg:shrink-0 lg:rounded-none lg:border-y-0 lg:border-r-0 lg:bg-slate-950/70 lg:shadow-none"
+      className="navia-surface fixed inset-x-2 bottom-2 z-20 flex max-h-[45dvh] flex-col overflow-hidden rounded-lg border border-amber-800/60 shadow-2xl lg:static lg:inset-auto lg:z-auto lg:max-h-none lg:w-72 lg:shrink-0 lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-amber-900/50 lg:shadow-[inset_8px_0_16px_-8px_rgba(0,0,0,0.7)]"
     >
-      <div className="flex items-center justify-between border-b border-slate-700 px-3 py-2">
-        <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400">{t('log_title')}</h2>
+      <div className="flex items-center justify-between border-b border-amber-900/50 px-3 py-2">
+        <h2 className="text-xs font-bold uppercase tracking-widest text-amber-200/80">{t('log_title')}</h2>
         <button
           onClick={() => setOpen(false)}
           title={t('log_hide')}
           aria-label={t('log_hide')}
-          className="text-slate-500 hover:text-slate-300"
+          className="text-amber-200/60 hover:text-amber-100"
         >
           <span aria-hidden="true" className="icon-mask icon-mask--chevron-right h-3 w-3 bg-current" />
         </button>
       </div>
-      <div className="flex-1 space-y-1 overflow-y-auto p-3 text-sm leading-snug text-slate-200 lg:p-2 lg:text-xs">
+      <div className="flex-1 space-y-1 overflow-y-auto p-3 text-sm leading-snug text-stone-200 lg:p-2 lg:text-xs">
         {state.log.map((event) => {
           if (event.kind === 'attack') return null; // visual-only event
           return event.kind === 'dice' ? (

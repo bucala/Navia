@@ -30,3 +30,37 @@ export function validateDeck(cards: unknown): DeckError | null {
   }
   return null;
 }
+
+/** Highest cost with its own mana-curve column; dearer cards share the last one ("6+"). */
+export const CURVE_MAX = 6;
+
+export interface DeckSummary {
+  /** Distinct cards with their copy count, cheapest first. */
+  entries: { id: string; count: number }[];
+  /** Cards per cost: index 0 is cost 0, the last bucket is CURVE_MAX and above. */
+  curve: number[];
+  units: number;
+  spells: number;
+  averageCost: number;
+}
+
+/** What a deck is made of — for the deck previews. Unknown card ids are skipped. */
+export function summarizeDeck(cards: string[]): DeckSummary {
+  const known = cards.filter((id) => CARDS[id]);
+  const counts = new Map<string, number>();
+  for (const id of known) counts.set(id, (counts.get(id) ?? 0) + 1);
+  const entries = [...counts]
+    .map(([id, count]) => ({ id, count }))
+    .sort((a, b) => CARDS[a.id].cost - CARDS[b.id].cost || a.id.localeCompare(b.id));
+  const curve = Array<number>(CURVE_MAX + 1).fill(0);
+  for (const id of known) curve[Math.min(CARDS[id].cost, CURVE_MAX)]++;
+  const spells = known.filter((id) => CARDS[id].type === 'spell').length;
+  const totalCost = known.reduce((sum, id) => sum + CARDS[id].cost, 0);
+  return {
+    entries,
+    curve,
+    units: known.length - spells,
+    spells,
+    averageCost: known.length ? totalCost / known.length : 0,
+  };
+}

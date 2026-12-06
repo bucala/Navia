@@ -141,7 +141,7 @@ export function CardPreview({ target }: { target: PreviewTarget | null }) {
   const unit = target.unit;
   const card = unit ? getUnitCard(target.cardId) : null;
   return (
-    <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center bg-black/45 backdrop-blur-[1px]">
+    <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center bg-black/55">
       <div className="flex flex-col items-center gap-2" aria-hidden="true">
         <div className="h-[min(60dvh,26rem)]">
           <CardFace cardId={target.cardId} interactive={false} />
@@ -150,7 +150,7 @@ export function CardPreview({ target }: { target: PreviewTarget | null }) {
           <div className="flex items-center gap-3 rounded-full border border-amber-800 bg-stone-950/95 px-4 py-1.5 text-sm font-bold shadow-xl">
             <span className="text-[11px] font-semibold uppercase tracking-widest text-amber-200/80">{t('preview_now')}</span>
             <span className="flex items-center gap-1 text-red-400"><HpIcon className="h-3.5 w-3.5" /> {unit.hp}/{unit.maxHp}</span>
-            <span className="flex items-center gap-1 text-slate-300"><ArmorIcon className="h-3.5 w-3.5" /> {unit.armor}</span>
+            <span className="flex items-center gap-1 text-stone-300"><ArmorIcon className="h-3.5 w-3.5" /> {unit.armor}</span>
             {unit.burn > 0 && <span className="flex items-center gap-1 text-orange-300"><BurnIcon className="h-3.5 w-3.5" /> {unit.burn}</span>}
           </div>
         )}
