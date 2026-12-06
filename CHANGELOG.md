@@ -10,137 +10,138 @@ teda dočasne odkaz mať nemusí).
 
 ## [Unreleased]
 
+## [0.13.0] — Jednotný vzhľad, balíčky v každom režime a férový štart
+
+Najväčšia aktualizácia od redizajnu: hra dostala jednotný orechovo-bronzový
+vzhľad, karty s fyzickým objemom, bohatšiu spätnú väzbu v zápase, tri nové
+lávové karty a vlastné balíčky použiteľné aj proti AI a pri jednom stole.
+
 ### Pridané
-- Vlastné balíčky aj mimo online hry: pred zápasom proti Duchovi Arény a
-  pri hre na jednom zariadení si každý hráč vyberie balíček (predvolený je
-  aktívny, druhému hráčovi štartovací). Výber ukazuje počet kariet a pomer
-  frakcií. Balíčky sa po prihlásení a pri každej úprave ukladajú aj
-  lokálne, takže výber funguje offline. Kto nemá uložený žiadny balíček,
-  začne hrať hneď so štartovacím ako doteraz.
-- Náhľad balíčka: kliknutím na balíček (pri výbere pred zápasom aj v
+- **Výber balíčka pred zápasom:** pred hrou proti Duchovi Arény a pri hre na
+  jednom zariadení si každý hráč vyberie balíček (predvolený je aktívny,
+  druhému hráčovi štartovací). Výber ukazuje počet kariet a pomer frakcií.
+  Balíčky sa po prihlásení a pri každej úprave ukladajú aj lokálne, takže
+  výber funguje offline. Bez uložených balíčkov hra začne hneď so
+  štartovacím. Duch Arény hrá stále so štartovacím balíčkom.
+- **Náhľad balíčka:** kliknutím na balíček (pri výbere pred zápasom aj v
   zozname v menu Balíčky) sa zobrazí jeho obsah — dlaždice kariet s artom,
   cenou a počtom kópií, krivka many, počet jednotiek a kúziel a priemerná
   cena. Ťuknutím na dlaždicu sa zobrazí celá karta.
-- Tri nové karty Lávového dvora: **Salamandra, Duch Výhne**, **Vták Ohnivák**
-  a **Meša, Agniho Baran** (aj s artom, výrezom hlavy a príbehom v Sieni
-  Božstiev).
-- Kľúčové slovo **Letec** má reálny účinok: letec smie útočiť na jednotky v
-  Sanctum aj cez stojaci Vanguard (Nexus zostáva chránený).
-
-- Karty majú objem: pri otáčaní a naklápaní je vidieť pozlátenú hranu a
-  všetky karty majú jednotný rub (`frames/card-back.webp`). Nové karty v ruke
-  sa rozdajú rubom nahor a otočia sa, myšou sa karty nakláňajú, vyvolaná
-  jednotka sa na plochu „preklopí". Súperova ruka sa zobrazuje ako vejár rubov.
-- Sieň Božstiev: veľkú kartu možno ťahaním otáčať, ťuknutím alebo tlačidlom
-  prevrátiť a na desktope sa nakláňa za myšou. Zoznam používa výrezy hláv
-  v bronzových medailónoch (na mobile ako pás nad kartou) a obsahuje všetkých
-  19 kariet, nielen tie s napísaným príbehom.
-- Kúzla a útoky majú efekty: Pekelné zaklínadlo vyšle ohnivú strelu, ktorá
-  pri cieli vybuchne, zásah zbraňou zableskne a prekríži sa sekom a zranený
-  Nexus sa otrasie.
-- Ťahacie kôpky oboch hráčov ukazujú počet zostávajúcich kariet; ťahaná
-  karta priletí z kôpky do ruky a otočí sa lícom nahor.
-- Náhľad karty: podržaním prsta (alebo prejdením myšou cez jednotku na
-  ploche) sa zobrazí veľká karta s plným textom a aktuálnym HP/brnením.
-- Zvuky otočenia karty, rozdania, vyvolania jednotky a kúzla (procedurálne,
-  bez zvukových súborov).
-- Hlavné menu: logo pomaly pláva a z ohnivého nápisu stúpajú iskry.
-- Príbehy a kultúrne odkazy pre všetkých 19 kariet (pribudlo 8: Megadrak,
-  Pekelné zaklínadlo, Lávový škriatok, Kamenný strážca, Zlatý Gryf, Papagáj,
-  Bojový Kohút, Nebeský vrabec).
-- Nový rub kariet v štýle loga: kamenná doska s vyrytými runami, lávovými
-  žilami a logom Navia v strede (`frames/card-back.webp`, generuje ho
+- **Tri nové karty Lávového dvora:** Salamandra, Duch Výhne (2 many),
+  Vták Ohnivák (letec, 3 many) a Meša, Agniho Baran (4 many, úder do susedov
+  na kocke) — s artom, výrezom hlavy a príbehom. Štartovací balíček sa
+  nezmenil.
+- **Karty s objemom:** pri otáčaní a naklápaní je vidieť pozlátenú hranu.
+  Nové karty v ruke sa rozdajú rubom nahor a otočia sa, myšou sa karty
+  nakláňajú, vyvolaná jednotka sa na plochu „preklopí“ a súperova ruka je
+  vejár rubov.
+- **Nový rub kariet** v štýle loga: kamenná doska s vyrytými runami, lávovými
+  žilami a logom Navia (`public/art/frames/card-back.webp`, generuje ho
   `npm run card-back` z ikony aplikácie).
-- Pri striedaní ťahov preletí cez arénu stuha „Tvoj ťah" / „Ťah súpera"
-  s číslom ťahu; tvoj ťah ohlási aj zvuk rohu. Pri hre na jednom zariadení
-  počká, kým sa zavrie obrazovka odovzdania.
-- Nápoveda ďalšieho kroku: keď už nemáš čo vyložiť, rozsvieti sa tlačidlo
-  Bojová fáza (ak máš pripravené jednotky) alebo Ukončiť ťah.
-- Nexus s 10 a menej HP pulzuje na červeno ako varovanie.
-- Koniec zápasu ukáže Víťazstvo alebo Porážku z pohľadu hráča, dôvod konca
-  (padnutý Nexus, limit ťahov, vzdanie) a štatistiky oboch hráčov:
+- **Sieň Božstiev:** veľkú kartu možno ťahaním otáčať, ťuknutím alebo
+  tlačidlom prevrátiť a na desktope sa nakláňa za myšou. Zoznam má výrezy
+  hláv v bronzových medailónoch (na mobile pás nad kartou, generuje ich
+  `npm run portraits`) a obsahuje všetkých 19 kariet.
+- **Príbehy a kultúrne odkazy pre všetkých 19 kariet** (pribudlo 8:
+  Megadrak, Pekelné zaklínadlo, Lávový škriatok, Kamenný strážca, Zlatý
+  Gryf, Papagáj, Bojový Kohút, Nebeský vrabec, plus tri nové lávové karty).
+- **Efekty v zápase:** Pekelné zaklínadlo vyšle ohnivú strelu, ktorá pri
+  cieli vybuchne, zásah zbraňou zableskne a prekríži sa sekom, zranený Nexus
+  sa otrasie.
+- **Ťahacie kôpky** oboch hráčov ukazujú počet zostávajúcich kariet; ťahaná
+  karta priletí z kôpky do ruky.
+- **Náhľad karty:** podržaním prsta (alebo prejdením myšou cez jednotku)
+  sa zobrazí veľká karta s plným textom a aktuálnym HP, brnením a horením.
+- **Stuha ťahu:** pri striedaní ťahov preletí cez arénu „Tvoj ťah“ /
+  „Ťah súpera“ s číslom ťahu, tvoj ťah ohlási zvuk rohu.
+- **Nápoveda ďalšieho kroku:** keď už nemáš čo vyložiť, rozsvieti sa Bojová
+  fáza (ak máš pripravené jednotky) alebo Ukončiť ťah.
+- **Varovanie Nexusu:** pri 10 a menej HP pulzuje na červeno.
+- **Obrazovka konca zápasu:** Víťazstvo alebo Porážka z pohľadu hráča, dôvod
+  konca (padnutý Nexus, limit ťahov, vzdanie) a štatistiky oboch hráčov —
   poškodenie Nexusu, vyvolané a zničené jednotky, zoslané kúzla a počet
   ťahov. Víťazstvo sprevádza fanfára a iskry, porážku pochmúrny tón.
+- **Zvuky** otočenia a rozdania karty, vyvolania jednotky, kúzla, začiatku
+  ťahu, víťazstva a porážky (procedurálne cez WebAudio, bez zvukových
+  súborov).
+- **Hlavné menu:** logo pomaly pláva a z ohnivého nápisu stúpajú iskry.
 
 ### Zmenené
-- Jednotný vizuálny štýl v celej hre: lišty hráčov, ruka, ovládanie ťahu,
-  priebeh zápasu, online lobby, Nastavenia, Balíčky, Rebríček, okno hodu
-  kockou, obrazovka odovzdania aj upozornenia majú rovnaký orechovo-bronzový
-  vzhľad ako menu namiesto sivomodrých prvkov. Spoločné triedy v
-  `src/styles.css` (`navia-btn` s variantmi `--fire`, `--blood`, `--sm`,
-  `navia-input`, `navia-chip`, `navia-surface`, `navia-toast`) nahrádzajú
-  jednorazové farby.
-- Vizuálne efekty: jemná zrnitá textúra dreva na paneloch a tlačidlách
-  (procedurálna, bez sťahovania), lišty vrhajú tiene do arény, jednotky na
-  ploche majú kontaktný tieň, ruka leží v tmavej drevenej priehlbine,
-  Nexus je zasadený ako drahokam a tlačidlá menu prebehne pri prejdení
-  myšou záblesk svetla.
-- Výkon: každá obrazovka je samostatný chunk a menu načíta len to, čo
-  potrebuje (úvodný JavaScript 441 kB → 205 kB, gzip 146 kB → 69 kB);
-  ostatné sa prednačítajú, keď je prehliadač nečinný. Service worker si pri
-  inštalácii uloží všetky chunky, takže všetky obrazovky fungujú offline
-  hneď po prvej návšteve. Logo v menu má 1024 px namiesto 1200 px
-  (297 kB → 177 kB) a prednačíta sa, arty kariet sa načítavajú lenivo,
-  pulzujúce zvýraznenia animujú len priehľadnosť (nie tieň) a zmizli
-  rozmazania pozadia, ktoré sú na mobiloch drahé.
-- Pravidlá, Nastavenia, Rebríček a Balíčky sa posúvajú po celej šírke
-  obrazovky: tieň panelu sa už neorezáva do tmavých pruhov po stranách a
-  posuvník je pri okraji okna. Posuvníky v celej hre majú bronzový vzhľad
-  namiesto sivých systémových.
-- Férový štart: začínajúci hráč v prvom ťahu neťahá kartu a hráč, ktorý ide
-  druhý, má v prvých dvoch ťahoch +1 manu navyše. V 4 000 simulovaných
+- **Férový štart:** začínajúci hráč v prvom ťahu neťahá kartu a hráč, ktorý
+  ide druhý, má v prvých dvoch ťahoch +1 manu navyše. V 4 000 simulovaných
   AI-vs-AI hrách klesol podiel výhier začínajúceho hráča zo ~73 % na ~52 %.
-- Arty kariet a pozadia arény sú WebP v primeranom rozlíšení (18,6 MB →
-  1,8 MB); service worker ich ukladá do cache, takže fungujú aj offline.
-- Tajné kľúče hráčov sa v D1 ukladajú len ako SHA-256 hash (migrácia 0004,
-  staré účty sa prevedú pri najbližšom prihlásení). Zakladanie účtov je
-  limitované na IP, hráč má najviac 20 balíčkov a medzi tou istou dvojicou
-  hráčov sa ELO počíta len pre 3 zápasy za 24 hodín.
-- Na mobile sa priebeh zápasu otvára tlačidlom v lište hráča namiesto
-  plávajúceho tlačidla, ktoré prekrývalo karty v ruke. Popisky línií sú
-  čitateľné aj nad dekoráciami arény a Sieň Božstiev už nemá dve tlačidlá
-  MENU.
-- README zodpovedá verzii 0.12.1, aktuálnej architektúre s tromi Durable
-  Objects, 93 testom, pravidlám férového začiatku, timeoutom, PWA a Android
-  build postupu.
-- Android splash používa aktuálnu generovanú Navia launcher ikonu na tmavom
-  kamennom pozadí. Odstránené boli predvolené splash a launcher templaty
-  Capacitoru.
-- PWA farby pri štarte a farba lišty prehliadača sú zladené so súčasnou
-  kamenno-pergamenovou identitou.
-- Logo a všetky webové, PWA a Android ikony používajú dodané maľované
-  podklady. Kanonický 512 px erb nahradil starú vektorovú runu; generátor z
-  neho vytvára aj bezpečne odsadenú maskable ikonu, okrúhle Android ikony a
-  adaptívne foreground vrstvy.
-- Galéria už neobsahuje starý screenshot tvorby balíčka bez aktuálneho
-  tmavého panelu.
+- **Letec má reálny účinok:** smie útočiť na jednotky v Sanctum aj cez
+  stojaci Vanguard (Nexus zostáva chránený). Predtým kľúčové slovo nerobilo
+  nič.
+- **Jednotný vizuálny štýl:** lišty hráčov, ruka, ovládanie ťahu, priebeh
+  zápasu, online lobby, Nastavenia, Balíčky, Rebríček, okno hodu kockou,
+  obrazovka odovzdania aj upozornenia majú rovnaký orechovo-bronzový vzhľad
+  ako menu namiesto sivomodrých prvkov. Spoločné triedy v `src/styles.css`
+  (`navia-btn` s variantmi `--fire`, `--blood`, `--sm`, `navia-input`,
+  `navia-chip`, `navia-surface`, `navia-toast`) nahrádzajú jednorazové farby.
+- **Textúry a tiene:** jemné zrno dreva na paneloch a tlačidlách
+  (procedurálne, bez sťahovania), lišty vrhajú tiene do arény, jednotky majú
+  kontaktný tieň, ruka leží v drevenej priehlbine, Nexus je zasadený ako
+  drahokam. Posuvníky majú bronzový vzhľad namiesto sivých systémových.
+- **Rýchlejšie načítanie:** každá obrazovka je samostatný chunk, menu
+  načíta len to, čo potrebuje (úvodný JavaScript 441 kB → 205 kB, gzip
+  146 kB → 69 kB), a ostatné sa prednačítajú, keď je prehliadač nečinný.
+  Service worker si pri inštalácii uloží všetky chunky, takže každá
+  obrazovka funguje offline hneď po prvej návšteve. Pulzujúce zvýraznenia
+  animujú len priehľadnosť a zmizli rozmazania pozadia, ktoré sú na
+  mobiloch drahé.
+- **Ľahšie obrázky:** arty kariet a pozadia arény sú WebP v primeranom
+  rozlíšení (18,6 MB → 1,8 MB), logo v menu má 1024 px (297 kB → 177 kB)
+  a prednačíta sa, arty kariet sa načítavajú lenivo a dekorácie arény
+  (zástava, kryštály, oltár, monolit) sú detailné transparentné obrázky
+  dekódované asynchrónne.
+- **Mobilné rozhranie:** priebeh zápasu sa otvára tlačidlom v lište hráča
+  namiesto plávajúceho tlačidla, ktoré prekrývalo karty v ruke; popisky
+  línií sú čitateľné aj nad dekoráciami arény; Sieň Božstiev už nemá dve
+  tlačidlá MENU; Pravidlá, Nastavenia, Rebríček a Balíčky sa posúvajú po
+  celej šírke obrazovky.
+- **Značka a ikony:** logo a všetky webové, PWA a Android ikony používajú
+  maľovaný 512 px erb (generátor z neho robí aj maskable, okrúhle a
+  adaptívne ikony), Android splash používa launcher ikonu na tmavom kamennom
+  pozadí a farby PWA sú zladené s kamenno-pergamenovou identitou.
+- **README** zodpovedá verzii 0.13.0 a galéria ukazuje aktuálny vzhľad.
+
+### Bezpečnosť
+- `@capacitor/android`, `core` a `cli` aktualizované na 8.5.3 (kritická
+  zraniteľnosť GHSA-rvm3-566m-v7fv v 8.4.1).
+- Tajné kľúče hráčov sa v D1 ukladajú len ako SHA-256 hash a porovnávajú sa
+  v konštantnom čase (migrácia `0004`; staré účty sa prevedú pri
+  najbližšom prihlásení).
+- Zakladanie účtov je limitované na IP (5 za minútu), hráč má najviac 20
+  balíčkov a medzi tou istou dvojicou hráčov sa ELO počíta len pre 3 zápasy
+  za 24 hodín.
 
 ### Opravené
-- Editor balíčkov zobrazuje karty v plnej veľkosti (zmenšovali sa na
-  64 px a prekrývali počítadlá) a panel s názvom a počtom kariet zostáva
-  pri posúvaní hore. Na mobile sa v zozname balíčkov už nestráca názov
-  balíčka za tlačidlami.
-- Ozdobná deliaca čiara pod logom a v paneloch bola neviditeľná (gradient
-  vodorovnej čiary sa nevykreslil) — teraz je vidieť celá.
-- `@capacitor/android` aktualizovaný na 8.5.3 (kritická zraniteľnosť
-  GHSA-rvm3-566m-v7fv v 8.4.1).
 - Produkčný build vždy použije produkčný React, aj keď má shell nastavené
   `NODE_ENV=development` (inak bol bundle o ~60 % väčší).
-- CSS používa platné JPG verzie textúry a arény namiesto poškodených PNG
+- Cloudflare build zlyhával, lebo `bun.lock` zaostal za `package.json`;
+  Android build zlyhával na balíku `tools`, ktorý Android SDK už neponúka.
+- Editor balíčkov zobrazuje karty v plnej veľkosti (zmenšovali sa na
+  64 px a prekrývali počítadlá) a panel s názvom zostáva pri posúvaní hore.
+  Na mobile sa v zozname balíčkov už nestráca názov balíčka za tlačidlami.
+- Ozdobná deliaca čiara pod logom a v paneloch bola neviditeľná — teraz je
+  vidieť celá.
+- Pozadie a aréna sa načítavajú z platných súborov namiesto poškodených PNG
   duplikátov, ktoré niektoré dekódery nedokázali načítať.
-- Ruka kariet už nerozširuje herný kontajner a jej vodorovný scrollbar je
-  skrytý aj vo WebKit/Chromium; posúvanie dotykom, myšou a kolieskom zostáva.
-- Stav AI a online ťahu je prekryvná lišta nad arénou, takže pri zobrazení
-  nemení výšku hernej plochy ani veľkosť kariet.
-- Jednoduché SVG dekorácie arény nahradili detailné transparentné PNG
-  objekty: bojová zástava, mana kryštály, runový oltár a monolit.
-- Dekorácie arény sú zmenšené na rozlíšenie primerané ich zobrazovanej
-  veľkosti a dekódujú sa asynchrónne, takže sa po otvorení hry zobrazia
-  podstatne rýchlejšie. Celé herné rozhranie sa už nedá nechtiac označiť
-  myšou a obrázky sa nedajú potiahnuť ako natívny obsah stránky; výber textu
-  zostáva povolený iba v poliach a pri výslovne kopírovateľnom obsahu.
-- Riadky arény prispôsobujú výšku kariet dostupnému priestoru, takže prvý ani
-  posledný rad už herné pole neoreže.
+- Ruka kariet už nerozširuje herný kontajner a jej vodorovný posuvník je
+  skrytý; posúvanie dotykom, myšou a kolieskom zostáva.
+- Stav AI a online ťahu je prekryvná lišta nad arénou, takže nemení výšku
+  hernej plochy ani veľkosť kariet.
+- Riadky arény prispôsobujú výšku kariet dostupnému priestoru, takže prvý
+  ani posledný rad herné pole neoreže.
+- Herné rozhranie sa už nedá nechtiac označiť myšou a obrázky sa nedajú
+  potiahnuť; výber textu zostáva v poliach a pri kopírovateľnom obsahu.
+
+### Poznámka k nasadeniu
+Pred novým Workerom treba na D1 aplikovať migráciu `0004`
+(`npm run deploy` to robí automaticky), inak nové účty nevzniknú.
+
+([680ab8e](https://github.com/bucala/Navia/commit/680ab8e), [f8e4aa2](https://github.com/bucala/Navia/commit/f8e4aa2), [7810f9c](https://github.com/bucala/Navia/commit/7810f9c), [b5b103d](https://github.com/bucala/Navia/commit/b5b103d), [48925e5](https://github.com/bucala/Navia/commit/48925e5), [90edda2](https://github.com/bucala/Navia/commit/90edda2), [b214fb5](https://github.com/bucala/Navia/commit/b214fb5), [258a083](https://github.com/bucala/Navia/commit/258a083), [ea0d10a](https://github.com/bucala/Navia/commit/ea0d10a), [afa5e2b](https://github.com/bucala/Navia/commit/afa5e2b))
 
 ## [0.12.1] — Oprava poškodených assetov a čitateľnosti UI
 

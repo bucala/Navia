@@ -4,56 +4,86 @@
 
 [![CI](https://github.com/bucala/Navia/actions/workflows/ci.yml/badge.svg)](https://github.com/bucala/Navia/actions/workflows/ci.yml)
 [![Android Build](https://github.com/bucala/Navia/actions/workflows/android.yml/badge.svg)](https://github.com/bucala/Navia/actions/workflows/android.yml)
-[![Version](https://img.shields.io/badge/version-0.12.1-orange.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.13.0-orange.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> Aktuálna verzia: **0.12.1**. Web funguje ako responzívna PWA, rovnaký
-> frontend sa balí aj do natívnej Android aplikácie cez Capacitor.
+> Aktuálna verzia: **0.13.0**. Web funguje ako responzívna PWA (aj offline),
+> rovnaký frontend sa balí aj do natívnej Android aplikácie cez Capacitor.
+> Čo je nové, nájdeš v [CHANGELOG.md](CHANGELOG.md).
 
 ## O hre
 
-Každý hráč bráni Nexus s 30 HP. Jednotky vykladá do Vanguarda alebo Sancta,
-spravuje manu a pri špeciálnych schopnostiach riskuje hod kockou. Zápas možno
-hrať proti AI, vo dvojici na jednom zariadení alebo online.
+Každý hráč bráni **Nexus s 30 HP**. Kto prvý zničí Nexus súpera, vyhráva.
 
-Kompletné pravidlá a pôvodný návrh sú v
-[Game Design Documente](docs/GDD.md) pod pracovným názvom
+* **Línie:** jednotky sa vykladajú do predného **Vanguardu** alebo zadného
+  **Sancta** (po štyri sloty). Kým súper drží Vanguard, jeho Sanctum aj Nexus
+  sú chránené — výnimkou sú letci a kúzla.
+* **Mana:** na začiatku ťahu dostaneš +1 maximálnu manu (až do 10) a doplníš
+  ju naplno. Za manu vykladáš karty z ruky.
+* **Fázy:** v Hlavnej fáze vykladáš karty, v Bojovej útočíš pripravenými
+  jednotkami. Novo vyvolaná jednotka útočí až v ďalšom ťahu.
+* **Božský hod kockou:** základný útok kocku nepotrebuje. Za manu navyše
+  môžeš hodiť D6 a pri požadovanom čísle spustiť silný efekt karty.
+* **Kľúčové slová:** Láva, Kyselina, Vyhubenie, Agilita, Berserker, Letec
+  a Výhoda.
+
+Pravidlá v skratke sú priamo v hre (menu **Ako hrať**), kompletný pôvodný
+návrh je v [Game Design Documente](docs/GDD.md) pod pracovným názvom
 *Pantheon: Dice of Destiny*.
 
 ## Hrateľné funkcie
 
-| Oblasť | Stav vo verzii 0.12.1 |
+| Oblasť | Stav vo verzii 0.13.0 |
 | --- | --- |
-| Herný engine | Čistý TypeScript reducer, dve línie po štyroch slotoch, fázy Main/Combat, mana, brnenie, Nexus a D6 schopnosti. |
-| Férový začiatok | Náhodne vybraný prvý hráč, automatický mulligan nehrateľnej ruky; začínajúci hráč v 1. ťahu neťahá, druhý hráč má kartu navyše a v prvých dvoch ťahoch +1 manu. |
+| Herné režimy | Proti AI (Duch Arény), dvaja hráči na jednom zariadení, súkromná online miestnosť s pozvánkou a rýchle online párovanie. |
+| Balíčky | Editor balíčkov (15–25 kariet, každá najviac 2×), náhľad obsahu s krivkou many a výber balíčka pred zápasom vo všetkých režimoch. |
+| Herný engine | Čistý TypeScript reducer: dve línie po štyroch slotoch, fázy Main/Combat, mana, brnenie, horenie, Nexus a D6 schopnosti. |
+| Férový začiatok | Náhodný prvý hráč a automatický mulligan nehrateľnej ruky; začínajúci hráč v 1. ťahu neťahá, druhý má kartu navyše a v prvých dvoch ťahoch +1 manu. |
 | Ukončenie zápasu | Zničenie Nexusu, rastúca únava po vyčerpaní balíčka alebo bezpečnostný limit 80 hráčskych ťahov. |
-| Herné režimy | AI, lokálny duel, súkromná online miestnosť s pozvánkou a rýchle online párovanie. |
-| Online autorita | `GameRoom` drží stav a generuje náhodu na serveri; každý hráč dostáva iba svoju privátnu ruku. |
-| Čas online ťahu | 90-sekundový limit, automatické ukončenie zmeškaného ťahu a prehra po druhom timeout-e. |
-| Profily | Meno, ELO, výhry/prehry, vlastné balíčky a rebríček v Cloudflare D1. Aktívny balíček sa hrá online; proti Duchovi Arény a pri jednom stole si balíček vyberieš pred zápasom (aj offline, z lokálnej kópie). |
-| Karty | 19 kariet z troch frakcií, vrátane Lavy, Kyseliny, Vyhubenia, Výhody, Berserkera, Agility a Lietania. |
-| Jazyk a prístupnosť | Slovenčina/angličtina, klávesnicové ovládanie, sémantické dialógy, live regions a rešpektovanie `prefers-reduced-motion`. |
-| PWA a Android | Inštalovateľná PWA s bezpečnou výzvou na aktualizáciu, offline app shell a Android wrapper s haptikou a šifrovaným úložiskom prihlasovacích údajov. |
-| Vizuál | Aktuálna kamenno-pergamenová identita, Navia runová značka a ilustrovaná aréna bez posúvania rozloženia pri výbere akcie. |
-| Testovanie | 116 testov v 13 Vitest súboroch pre engine, kocky, AI, balíčky, nápovedu ťahu, štatistiky zápasu, protokol, API a Durable Objects. |
+| Spätná väzba | 3D karty s viditeľnou hranou, stuha „Tvoj ťah“, nápoveda ďalšieho kroku, náhľad karty podržaním, efekty kúziel a zásahov, procedurálne zvuky a obrazovka konca zápasu so štatistikami. |
+| Online | Server (`GameRoom`) drží stav a generuje náhodu, každý hráč dostáva iba svoju ruku; 90-sekundový limit ťahu a prehra po druhom zmeškanom ťahu. |
+| Profily | Meno, ELO, výhry/prehry, vlastné balíčky a rebríček v Cloudflare D1. |
+| Bezpečnosť | Tajné kľúče len ako SHA-256 hash, limit zakladania účtov na IP, najviac 20 balíčkov na hráča a ELO medzi tou istou dvojicou len pre 3 zápasy za 24 h. |
+| Karty | 19 kariet z troch frakcií s artom, výrezom hlavy a príbehom v Sieni Božstiev. |
+| Vizuál | Jednotný orechovo-bronzový štýl s textúrou dreva a tieňmi na kamenno-pergamenovom pozadí, ilustrovaná aréna. |
+| Výkon a offline | Každá obrazovka je samostatný chunk (úvodný JS 69 kB gzip), WebP grafika a service worker, ktorý po prvej návšteve sprístupní celú hru offline. |
+| Jazyk a prístupnosť | Slovenčina/angličtina, ovládanie klávesnicou, sémantické dialógy, live regions a rešpektovanie `prefers-reduced-motion`. |
+| PWA a Android | Inštalovateľná PWA s výzvou na aktualizáciu a Android aplikácia s haptikou a šifrovaným úložiskom prihlasovacích údajov. |
+| Testovanie | 118 testov v 13 Vitest súboroch: engine, kocky, AI, balíčky, nápoveda ťahu, štatistiky zápasu, protokol, API a Durable Objects. |
 
 ## Galéria
 
-| Hlavné menu | Herná plocha | Kódex |
-| --- | --- |
-| ![Hlavné menu Navia](docs/screenshots/menu.jpg) | ![Herná plocha Navia](docs/screenshots/board.jpg) | ![Kódex kariet](docs/screenshots/codex.jpg) | 
-
-| Webová stránka |
-| --- | --- |
-| ![Webová stránka](docs/screenshots/web.jpg) | 
-
-## Frakcie a postavy
-
-| Frakcia | Štýl | Príklady |
+| Hlavné menu | Herná plocha | Sieň Božstiev |
 | --- | --- | --- |
-| Lávový dvor | tlak, oheň a rozklad brnenia | Megadrak, Lávový škriatok, Pekelné zaklínadlo |
-| Prírodný a Zemský pakt | obrana, liečenie a stabilita | Mahákapi, Medvebor, Zlatý Gryf, Mahiša, Chepri, Khadga |
-| Nebeský zbor | mobilita a taktické podfuky | Papagáj, Bojový Kohút, Wukong, Cuauhtli, Rysoslav |
+| ![Hlavné menu Navia](docs/screenshots/menu.jpg) | ![Rozohraný zápas proti Duchovi Arény](docs/screenshots/board.jpg) | ![Sieň Božstiev s kartou Wukong](docs/screenshots/codex.jpg) |
+
+| Výber balíčka | Online hra | Webová stránka |
+| --- | --- | --- |
+| ![Výber balíčka s náhľadom obsahu](docs/screenshots/decks.jpg) | ![Online lobby](docs/screenshots/online.jpg) | ![Webová stránka](docs/screenshots/web.jpg) |
+
+## Frakcie a karty
+
+| Frakcia | Štýl | Karty |
+| --- | --- | --- |
+| Lávový dvor | tlak, oheň a rozklad brnenia | Megadrak, Pekelné zaklínadlo, Lávový škriatok, Salamandra, Vták Ohnivák, Meša |
+| Prírodný a Zemský pakt | obrana, liečenie a stabilita | Mahákapi, Kamenný strážca, Zlatý Gryf, Medvebor, Mahiša, Chepri, Khadga |
+| Nebeský zbor | mobilita a taktické podfuky | Papagáj, Bojový Kohút, Wukong, Cuauhtli, Rysoslav, Nebeský vrabec |
+
+Každá karta má v **Sieni Božstiev** príbeh a kultúrny odkaz na mytológiu, z
+ktorej pochádza (slovanskú, hinduistickú, čínsku, aztécku, egyptskú a ďalšie).
+
+## Balíčky
+
+* **Zostavenie:** v menu **Balíčky** si poskladáš balíček s 15–25 kartami,
+  každá karta v ňom môže byť najviac dvakrát. Neplatný balíček nejde uložiť
+  a server pravidlá overuje znova.
+* **Uloženie:** balíčky sú na serveri pod profilom (najviac 20) a hra si ich
+  pamätá aj lokálne, takže výber funguje aj offline.
+* **Použitie:** aktívny balíček sa hrá online. Pred zápasom proti Duchovi
+  Arény a pri hre na jednom zariadení si každý hráč vyberie balíček;
+  predvolený je aktívny. Duch Arény hrá vždy so štartovacím balíčkom.
+* **Náhľad:** kliknutím na balíček sa zobrazia jeho karty s cenou a počtom
+  kópií, krivka many a pomer jednotiek a kúziel.
 
 ## Technológie a architektúra
 
@@ -62,8 +92,9 @@ Kompletné pravidlá a pôvodný návrh sú v
 | Frontend | React 18, TypeScript, Vite 6, Tailwind CSS 4, Framer Motion |
 | Backend | Cloudflare Workers a Durable Objects (`GameRoom`, `Matchmaker`, `RatingCoordinator`) |
 | Dáta | Cloudflare D1, SQL migrácie v `migrations/` |
-| PWA | Web App Manifest a vlastný service worker |
+| PWA | Web App Manifest a vlastný service worker s precache všetkých chunkov |
 | Android | Capacitor 8, Java, AndroidX, AES/GCM cez Android Keystore |
+| Grafické nástroje | sharp (generovanie ikon, portrétov a rubu kariet) |
 | Testovanie a CI | Vitest, GitHub Actions, web build a Android test/lint/build |
 
 ```mermaid
@@ -79,6 +110,13 @@ flowchart LR
 
 Worker obsluhuje frontend aj API z jedného originu. Durable Objects
 serializujú online zápasy, matchmaking a idempotentný zápis výsledkov.
+Hra proti AI a na jednom zariadení beží celá v prehliadači nad tým istým
+enginom (`src/game`), ktorý online používa server.
+
+Vzhľad je postavený na spoločných triedach v `src/styles.css`
+(`menu-panel`, `navia-btn` s variantmi `--fire`, `--blood` a `--sm`,
+`navia-input`, `navia-chip`, `navia-surface`, `navia-toast`). Nové
+obrazovky by ich mali používať namiesto vlastných farieb.
 
 ## Rýchly štart
 
@@ -102,8 +140,21 @@ Lokálny Cloudflare Worker s lokálnou D1 databázou:
 
 ```bash
 npx wrangler d1 migrations apply pantheon-db --local
-npx wrangler dev
+npm run dev:worker
 ```
+
+### npm skripty
+
+| Skript | Čo robí |
+| --- | --- |
+| `npm run dev` | Vite dev server s frontendom. |
+| `npm run dev:worker` | Lokálny Worker (port 8787) s API a online hrou. |
+| `npm test` | Všetky Vitest testy. |
+| `npm run build` | Typová kontrola appky aj Workera, produkčný build a označenie service workera (build ID + zoznam chunkov). |
+| `npm run deploy` | Build, kontrola deploy konfigurácie, D1 migrácie a nasadenie Workera. |
+| `npm run icons` | Favicony, PWA a Android ikony z `public/icons/icon-512.png`. |
+| `npm run portraits` | Výrezy hláv pre Sieň Božstiev z artov kariet. |
+| `npm run card-back` | Rub kariet z loga aplikácie. |
 
 ## Nasadenie na Cloudflare
 
@@ -117,18 +168,24 @@ npm run deploy
 ```
 
 Deploy skript najprv zostaví web, overí produkčné D1 nastavenie, aplikuje
-všetky migrácie na vzdialenú databázu a až potom nasadí Worker.
+všetky migrácie na vzdialenú databázu a až potom nasadí Worker. Pri
+prechode na 0.13.0 je dôležitá migrácia `0004` (hash tajných kľúčov) — bez
+nej nové účty nevzniknú.
 
 Ďalšie povolené webové originy možno nastaviť vo `wrangler.toml` cez
 `CORS_ALLOWED_ORIGINS`. Produkcia musí používať HTTPS.
+
+Cloudflare build inštaluje závislosti cez `bun install --frozen-lockfile`.
+Pri zmene závislostí preto aktualizuj okrem `package-lock.json` aj `bun.lock`
+(`bun install`), inak build zlyhá.
 
 ## Android APK
 
 Najnovší debug APK je v
 [Actions → Android Build](https://github.com/bucala/Navia/actions/workflows/android.yml)
 v artefakte `navia-v<versionName>-build<runNumber>`, napríklad
-`navia-v0.12.1-build42`. Tag `v*` vytvorí GitHub Release iba vtedy, keď CI
-úspešne zostaví podpísaný release APK.
+`navia-v0.13.0-build42` (verzia sa berie z `package.json`). Tag `v*` vytvorí
+GitHub Release iba vtedy, keď CI úspešne zostaví podpísaný release APK.
 
 Pre lokálny Android build nastav URL nasadeného Workera a synchronizuj web:
 
@@ -145,47 +202,53 @@ Na iných shelloch nastav rovnaké premenné prostredia ich natívnou syntaxou.
 `VITE_PUBLIC_APP_URL` určuje verejnú URL v zdieľaných pozvánkach; ak chýba,
 použije sa `VITE_API_BASE`.
 
-## Značka a ikony
+## Grafika a značka
 
-Kanonickým zdrojom favicon, PWA a Android ikon je detailný erb v
-`public/icons/icon-512.png`. Po jeho zmene spusti `npm run icons`. Príkaz
-vytvorí menšie webové ikony, bezpečne odsadenú maskable ikonu a všetky
-Android launcher, okrúhle a adaptívne ikony. Android splash používa tie isté
-launcher výstupy na tmavom kamennom pozadí, takže nezobrazuje predvolenú
-grafiku Capacitoru. Podrobný postup je v
-[`public/art/branding/README.md`](public/art/branding/README.md).
+* **Ikony:** kanonickým zdrojom favicon, PWA a Android ikon je erb
+  `public/icons/icon-512.png`. Po jeho zmene spusti `npm run icons` — vznikne
+  aj maskable ikona, okrúhle a adaptívne Android ikony a splash. Postup je v
+  [`public/art/branding/README.md`](public/art/branding/README.md).
+* **Rub kariet:** `npm run card-back` ho vykreslí z toho istého erbu, takže
+  po zmene ikony stačí skript spustiť znova.
+* **Arty kariet:** WebP so šírkou 640 px v `public/art/`. Pri novom arte
+  doplň stred hlavy do `scripts/generate-portraits.mjs` a spusti
+  `npm run portraits`. Podrobnosti sú v
+  [`public/art/README.md`](public/art/README.md).
+* **Rámy a ornamenty:** editovateľné SVG v
+  [`public/art/frames/`](public/art/frames/README.md).
 
 ## Štruktúra projektu
 
 ```text
 src/
-  game/              čistý engine, karty, AI, balíčky, ELO a validácia akcií
+  game/              čistý engine, karty, príbehy, AI, balíčky, nápoveda ťahu, ELO a validácia akcií
   i18n/              slovenské a anglické texty
-  net/               klient API, profilový kontext, protokol a WebSocket hook
-  ui/                plocha, režimy hry, kódex, balíčky, rebríček a nastavenia
+  net/               klient API, profil, lokálna kópia balíčkov, protokol a WebSocket hook
+  ui/                obrazovky (menu, plocha, režimy hry, Sieň Božstiev, balíčky, rebríček, nastavenia) a efekty
   worker/            Worker API a GameRoom/Matchmaker/RatingCoordinator
 public/
-  art/               značka, ilustrácie, ikony a rámy
+  art/               značka, arty kariet, portréty, ikony a rámy
   icons/             generované PWA/favikony
   manifest.webmanifest
   sw.js
 android/              natívny Capacitor projekt
-docs/                 GDD a galéria
+docs/                 GDD, zadanie webu a galéria
 migrations/           verzované D1 SQL migrácie
-scripts/              generovanie ikon a kontrola deploy konfigurácie
+scripts/              generovanie ikon, portrétov a rubu kariet, označenie service workera a kontrola deploy konfigurácie
 ```
 
 ## Ďalší vývoj
 
-Základ hry, online infraštruktúra, PWA, Android build a bezpečnostné kontroly
-sú implementované. Ďalšie verzie sa môžu sústrediť na:
+Základ hry, online infraštruktúra, PWA, Android build, editor balíčkov a
+bezpečnostné kontroly sú hotové. Ďalšie verzie sa môžu sústrediť na:
 
-* dlhšie verejné playtesty a ladenie balansu,
-* ďalšie karty, ilustrácie, zvuky a animácie,
+* dlhšie verejné playtesty a ladenie balansu (aj nových lávových kariet),
+* výber obtiažnosti a balíčka pre Ducha Arény,
+* ďalšie karty, ilustrácie a animácie,
 * sezóny, turnaje a rozšírené sociálne funkcie,
 * produkčný signing a publikovanie Android aplikácie.
 
-História hotových zmien je v [CHANGELOG.md](CHANGELOG.md).
+História zmien je v [CHANGELOG.md](CHANGELOG.md).
 
 ## Licencia
 
