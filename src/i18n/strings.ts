@@ -215,10 +215,15 @@ export const STRINGS = {
   // ── Decks ──
   decks_title: { sk: '🃏 Balíčky', en: '🃏 Decks' },
   decks_hint: {
-    sk: 'Aktívny balíček sa použije v online zápasoch; bez neho hráš so štartovacím balíčkom.',
-    en: 'The active deck is used in online matches; without one you play the starter deck.',
+    sk: 'Aktívny balíček sa použije v online zápasoch a je predvolený aj v hre proti Duchovi Arény a pri jednom stole; bez neho hráš so štartovacím balíčkom.',
+    en: 'The active deck is used in online matches and is preselected against the Arena Spirit and in hot-seat play; without one you play the starter deck.',
   },
   decks_new: { sk: '➕ Nový balíček', en: '➕ New deck' },
+  deckpick_title: { sk: 'Vyber si balíček', en: 'Choose your deck' },
+  deckpick_title_local: { sk: 'Vyberte si balíčky', en: 'Choose your decks' },
+  deckpick_starter: { sk: 'Štartovací balíček', en: 'Starter deck' },
+  deckpick_start: { sk: '⚔ Do boja', en: '⚔ To battle' },
+  deckpick_hint: { sk: 'Vlastné balíčky zostavíš v menu Balíčky.', en: 'Build your own decks under Decks in the menu.' },
   decks_none: { sk: 'Zatiaľ nemáš žiadny balíček.', en: "You don't have any decks yet." },
   decks_cards: { sk: '{n} kariet', en: '{n} cards' },
   decks_active: { sk: '· aktívny ✓', en: '· active ✓' },

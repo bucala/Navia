@@ -11,6 +11,12 @@ teda dočasne odkaz mať nemusí).
 ## [Unreleased]
 
 ### Pridané
+- Vlastné balíčky aj mimo online hry: pred zápasom proti Duchovi Arény a
+  pri hre na jednom zariadení si každý hráč vyberie balíček (predvolený je
+  aktívny, druhému hráčovi štartovací). Výber ukazuje počet kariet a pomer
+  frakcií. Balíčky sa po prihlásení a pri každej úprave ukladajú aj
+  lokálne, takže výber funguje offline. Kto nemá uložený žiadny balíček,
+  začne hrať hneď so štartovacím ako doteraz.
 - Tri nové karty Lávového dvora: **Salamandra, Duch Výhne**, **Vták Ohnivák**
   a **Meša, Agniho Baran** (aj s artom, výrezom hlavy a príbehom v Sieni
   Božstiev).

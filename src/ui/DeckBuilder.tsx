@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CARDS } from '../game/cards';
 import { DECK_MAX, DECK_MIN, MAX_COPIES, validateDeck } from '../game/deck';
+import { cacheDecks } from '../net/deckCache';
 import { activeDeckId, deckApi, setActiveDeckId, type Profile } from '../net/profile';
 import { useProfileContext } from '../net/ProfileContext';
 import { errorText, useLang } from '../i18n';
@@ -23,7 +24,7 @@ function draftCards(draft: Draft): string[] {
   return Object.entries(draft.counts).flatMap(([id, n]) => Array<string>(n).fill(id));
 }
 
-/** 🃏 Balíčky — build, save and pick the deck used for online matches. */
+/** 🃏 Balíčky — build, save and pick the active deck (online, and the default in AI and hot-seat games). */
 export function DeckBuilder({ onBack }: { onBack: () => void }) {
   const { t } = useLang();
   const { profile, loading } = useProfileContext();
@@ -32,13 +33,22 @@ export function DeckBuilder({ onBack }: { onBack: () => void }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [active, setActive] = useState<string | null>(activeDeckId);
   const [busy, setBusy] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     if (!profile) return;
     deckApi<{ decks: DeckSummary[] }>('/api/decks/list', profile)
-      .then((data) => setDecks(data.decks))
+      .then((data) => {
+        setDecks(data.decks);
+        setLoaded(true);
+      })
       .catch((e) => showToast(e instanceof Error ? e.message : String(e)));
   }, [profile, showToast]);
+
+  // Mirror every change into the local copy the AI and hot-seat games read.
+  useEffect(() => {
+    if (loaded) cacheDecks(decks);
+  }, [decks, loaded]);
 
   if (loading) return <Center>{t('loading_profile')}</Center>;
   if (!profile) {

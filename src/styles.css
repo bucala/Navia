@@ -97,6 +97,12 @@ body {
   transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
+/* The chosen option in a list of menu plates (e.g. the deck picker). */
+.menu-button[aria-pressed='true'] {
+  border-color: rgb(251 191 36 / 0.9);
+  box-shadow: var(--bevel), 0 0 0 1px rgba(251, 191, 36, 0.35), 0 0 18px rgba(251, 191, 36, 0.22), inset 0 0 22px rgba(251, 191, 36, 0.1);
+}
+
 /* A light sweep across the plate on hover (transform only, so it stays on the compositor). */
 .menu-button {
   position: relative;

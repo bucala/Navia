@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useLang } from './i18n';
 import type { StringKey } from './i18n/strings';
 import { useProfileContext } from './net/ProfileContext';
+import { useDeckSync } from './net/useDeckSync';
 import { setMuted, useMuted } from './ui/sfx';
 import { activateUpdate, subscribeToUpdate } from './pwa';
 
@@ -120,6 +121,7 @@ export default function App() {
   const [updateReady, setUpdateReady] = useState(false);
   useEffect(() => subscribeToUpdate(() => setUpdateReady(true)), []);
   useEffect(() => prefetchScreens(), []);
+  useDeckSync();
   const toggleMute = () => setMuted(!muted);
   const toMenu = () => {
     if (screen === 'online' && onlineCleanup) {

@@ -2,17 +2,31 @@ import { useCallback, useState } from 'react';
 import { applyAction, createGame } from '../game/engine';
 import type { Action, GameState } from '../game/types';
 import { errorText, useLang } from '../i18n';
+import { cachedDecks } from '../net/deckCache';
 import { Board } from './Board';
+import { DeckPicker, type DeckChoice } from './DeckPicker';
 import { GameOverlays, Toast, useDiceFeedback, useToast, WinnerOverlay } from './feedback';
 import { LogPanel, useLogPanelState } from './LogPanel';
 import { useMatchStats } from './useMatchStats';
 
-/** Hot-seat Pass & Play — two players on one device. */
+/**
+ * Hot-seat Pass & Play — two players on one device. With saved decks on
+ * this device each player first picks one; otherwise both play the starter deck.
+ */
 export function LocalGame() {
-  const { lang, t } = useLang();
-  const [state, setState] = useState<GameState>(() =>
-    createGame(Math.random, [`${t('you')} 1`, `${t('you')} 2`]),
+  const { t } = useLang();
+  const names: [string, string] = [`${t('you')} 1`, `${t('you')} 2`];
+  const [decks, setDecks] = useState<[DeckChoice, DeckChoice] | null>(() =>
+    cachedDecks().length ? null : [undefined, undefined],
   );
+  if (!decks) return <DeckPicker seats={names} onStart={([a, b]) => setDecks([a, b])} />;
+  return <LocalMatch names={names} decks={decks} />;
+}
+
+function LocalMatch({ names, decks }: { names: [string, string]; decks: [DeckChoice, DeckChoice] }) {
+  const { lang, t } = useLang();
+  // Rematches keep both players' deck choices.
+  const [state, setState] = useState<GameState>(() => createGame(Math.random, names, decks));
   const [handoff, setHandoff] = useState(false);
   const { toast, showToast } = useToast();
   const { diceEvent, shake } = useDiceFeedback(state);
@@ -35,7 +49,7 @@ export function LocalGame() {
   );
 
   const newGame = () => {
-    setState(createGame(Math.random, [`${t('you')} 1`, `${t('you')} 2`]));
+    setState(createGame(Math.random, names, decks));
     setHandoff(false);
   };
 

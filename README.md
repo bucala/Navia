@@ -30,12 +30,12 @@ Kompletné pravidlá a pôvodný návrh sú v
 | Herné režimy | AI, lokálny duel, súkromná online miestnosť s pozvánkou a rýchle online párovanie. |
 | Online autorita | `GameRoom` drží stav a generuje náhodu na serveri; každý hráč dostáva iba svoju privátnu ruku. |
 | Čas online ťahu | 90-sekundový limit, automatické ukončenie zmeškaného ťahu a prehra po druhom timeout-e. |
-| Profily | Meno, ELO, výhry/prehry, vlastné balíčky a rebríček v Cloudflare D1. |
+| Profily | Meno, ELO, výhry/prehry, vlastné balíčky a rebríček v Cloudflare D1. Aktívny balíček sa hrá online; proti Duchovi Arény a pri jednom stole si balíček vyberieš pred zápasom (aj offline, z lokálnej kópie). |
 | Karty | 19 kariet z troch frakcií, vrátane Lavy, Kyseliny, Vyhubenia, Výhody, Berserkera, Agility a Lietania. |
 | Jazyk a prístupnosť | Slovenčina/angličtina, klávesnicové ovládanie, sémantické dialógy, live regions a rešpektovanie `prefers-reduced-motion`. |
 | PWA a Android | Inštalovateľná PWA s bezpečnou výzvou na aktualizáciu, offline app shell a Android wrapper s haptikou a šifrovaným úložiskom prihlasovacích údajov. |
 | Vizuál | Aktuálna kamenno-pergamenová identita, Navia runová značka a ilustrovaná aréna bez posúvania rozloženia pri výbere akcie. |
-| Testovanie | 93 testov v 9 Vitest súboroch pre engine, kocky, AI, balíčky, protokol a Durable Objects. |
+| Testovanie | 116 testov v 13 Vitest súboroch pre engine, kocky, AI, balíčky, nápovedu ťahu, štatistiky zápasu, protokol, API a Durable Objects. |
 
 ## Galéria
 
