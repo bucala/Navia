@@ -149,7 +149,7 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
     if (!foe.lanes[lane][slot]) return false;
     if (selectedHandCard?.type === 'spell') return canAffordSelected; // spells ignore the wall
     if (selection.mode !== 'unit' || state.phase !== 'combat' || !selectedUnit?.ready || !selectedUnitCard) return false;
-    return !wallBlocks(foe, { kind: 'unit', lane }, selectedUnitCard);
+    return !wallBlocks(foe, { kind: 'unit', lane, slot }, selectedUnitCard);
   };
 
   const nexusTargetable =

@@ -127,7 +127,7 @@ describe('combat and the vanguard wall', () => {
     let g = newGame();
     place(g, 'p1', 'vanguard', 0, 'kamenny_strazca');
     place(g, 'p2', 'vanguard', 0, 'kamenny_strazca');
-    place(g, 'p2', 'sanctum', 0, 'nebesky_vrabec');
+    place(g, 'p2', 'sanctum', 0, 'rysoslav');
     g = inCombat(g);
     expect(() =>
       applyAction(
@@ -168,7 +168,7 @@ describe('combat and the vanguard wall', () => {
 
   it('armor absorbs damage before HP', () => {
     let g = newGame();
-    place(g, 'p1', 'vanguard', 0, 'gorila'); // attack 2
+    place(g, 'p1', 'vanguard', 0, 'opici_kral'); // attack 2
     const defender = place(g, 'p2', 'vanguard', 0, 'kamenny_strazca', { armor: 1 });
     g = inCombat(g);
     g = applyAction(
@@ -183,7 +183,7 @@ describe('combat and the vanguard wall', () => {
 
   it('reduces the nexus and declares a winner when it falls', () => {
     let g = newGame();
-    place(g, 'p1', 'vanguard', 0, 'megadrak'); // attack 3
+    place(g, 'p1', 'vanguard', 0, 'megadrak'); // attack 4
     g.players.p2.nexusHp = 3;
     g = inCombat(g);
     g = applyAction(
@@ -231,7 +231,34 @@ describe('keyword mechanics', () => {
     expect(hit.hp).toBe(hit.maxHp);
   });
 
-  it('pestControl exterminates tokens through their shields', () => {
+  it('the wall hides grounded sanctum units but not flyers', () => {
+    const base = newGame();
+    place(base, 'p1', 'vanguard', 0, 'opici_kral');
+    place(base, 'p2', 'vanguard', 0, 'kamenny_strazca');
+    place(base, 'p2', 'sanctum', 1, 'nebesky_vrabec');
+    place(base, 'p2', 'sanctum', 2, 'rysoslav');
+    const g = inCombat(base);
+    const attack = (slot: number) =>
+      applyAction(g, { type: 'ATTACK', player: 'p1', attacker: { lane: 'vanguard', slot: 0 }, target: { kind: 'unit', player: 'p2', lane: 'sanctum', slot }, useDice: false }, Math.random);
+    expect(attack(1).players.p2.lanes.sanctum[1]).toBeNull();
+    expect(() => attack(2)).toThrow('wallProtects');
+  });
+
+  it('pestControl finishes units at 3 HP or less through their armor, not healthier ones', () => {
+    for (const [hp, dies] of [[3, true], [4, false]] as const) {
+      let g = newGame();
+      place(g, 'p1', 'vanguard', 0, 'megadrak');
+      place(g, 'p2', 'vanguard', 0, 'khadga', { hp, armor: 9 });
+      g = applyAction(
+        inCombat(g),
+        { type: 'ATTACK', player: 'p1', attacker: { lane: 'vanguard', slot: 0 }, target: { kind: 'unit', player: 'p2', lane: 'vanguard', slot: 0 }, useDice: false },
+        Math.random,
+      );
+      expect(g.players.p2.lanes.vanguard[0] === null).toBe(dies);
+    }
+  });
+
+  it('pestControl exterminates tokens through their armor', () => {
     let g = newGame();
     place(g, 'p1', 'vanguard', 0, 'megadrak');
     place(g, 'p2', 'vanguard', 0, 'lavovy_skriatok', { armor: 5 });
@@ -277,8 +304,8 @@ describe('dice-boosted attacks', () => {
   it('Megadrak AoE (3+) hits the target and its cross neighbours', () => {
     let g = newGame();
     place(g, 'p1', 'vanguard', 0, 'megadrak'); // attack 3
-    place(g, 'p2', 'vanguard', 1, 'gorila', { armor: 0 }); // primary, 6 HP
-    place(g, 'p2', 'vanguard', 0, 'kamenny_strazca', { armor: 0 }); // left neighbour, 4 HP
+    place(g, 'p2', 'vanguard', 1, 'gorila', { armor: 0, hp: 7 });
+    place(g, 'p2', 'vanguard', 0, 'kamenny_strazca', { armor: 0 }); // left neighbour
     place(g, 'p2', 'sanctum', 1, 'nebesky_vrabec'); // aligned back-line slot, 2 HP
     g.players.p1.mana = 5;
     g = inCombat(g);
@@ -288,8 +315,8 @@ describe('dice-boosted attacks', () => {
       d6seq(4), // success vs 3+
     );
     expect(g.players.p1.mana).toBe(3); // paid the 2-mana dice cost
-    expect(g.players.p2.lanes.vanguard[1]!.hp).toBe(2); // 6 - 3, then 1 acid bleed
-    expect(g.players.p2.lanes.vanguard[0]).toBeNull(); // 4 - 3, acid finishes it
+    expect(g.players.p2.lanes.vanguard[1]!.hp).toBe(2); // 7 - 4, then 1 acid bleed
+    expect(g.players.p2.lanes.vanguard[0]).toBeNull(); // 3 HP warden dies
     expect(g.players.p2.lanes.sanctum[1]).toBeNull(); // 2 HP sparrow dies
     expect(g.players.p2.lanes.vanguard[1]!.burn).toBe(1); // Láva ∞ sticks to survivors
   });
@@ -297,7 +324,7 @@ describe('dice-boosted attacks', () => {
   it('a failed dice roll still lands the basic attack', () => {
     let g = newGame();
     place(g, 'p1', 'vanguard', 0, 'megadrak');
-    place(g, 'p2', 'vanguard', 1, 'gorila', { armor: 0 });
+    place(g, 'p2', 'vanguard', 1, 'gorila', { armor: 0, hp: 7 });
     // hp/maxHp pinned explicitly so this test doesn't depend on kamenny_strazca's current base stats.
     place(g, 'p2', 'vanguard', 0, 'kamenny_strazca', { armor: 0, hp: 4, maxHp: 4 });
     g.players.p1.mana = 5;
@@ -314,8 +341,8 @@ describe('dice-boosted attacks', () => {
   it('Medvebor cleave (4+) hits left/right neighbours in the same lane only', () => {
     let g = newGame();
     place(g, 'p1', 'vanguard', 0, 'medvebor'); // attack 3
-    place(g, 'p2', 'vanguard', 0, 'gorila', { armor: 0 }); // left neighbour, 6 HP
-    place(g, 'p2', 'vanguard', 1, 'mahisa', { armor: 0 }); // primary, 7 HP
+    place(g, 'p2', 'vanguard', 0, 'gorila', { armor: 0, hp: 6 }); // left neighbour, 6 HP
+    place(g, 'p2', 'vanguard', 1, 'mahisa', { armor: 0, hp: 7, maxHp: 7 }); // primary, 7 HP
     // hp/maxHp pinned explicitly so this test doesn't depend on kamenny_strazca's current base stats.
     place(g, 'p2', 'vanguard', 2, 'kamenny_strazca', { armor: 0, hp: 4, maxHp: 4 }); // right neighbour, 4 HP
     place(g, 'p2', 'sanctum', 1, 'nebesky_vrabec'); // aligned back slot must stay safe
@@ -380,7 +407,7 @@ describe('dice-boosted attacks', () => {
 describe('Pekelné zaklínadlo (push-your-luck spell)', () => {
   it('deals chain damage, heals the caster, and overloads on a 6', () => {
     let g = newGame();
-    place(g, 'p2', 'vanguard', 0, 'gorila', { armor: 0 }); // 6 HP target
+    place(g, 'p2', 'vanguard', 0, 'gorila', { armor: 0, hp: 6 }); // 6 HP target
     g.players.p1.hand = ['pekelne_zaklinadlo'];
     g.players.p1.mana = 3;
     g.players.p1.nexusHp = 20;

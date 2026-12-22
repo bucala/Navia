@@ -6,8 +6,8 @@
  * use activated abilities on damaged units, and pass.
  */
 import { getCard, getUnitCard } from './cards';
-import { effectiveThreshold, opponentOf } from './engine';
-import type { Action, GameState, PlayerId, SlotRef, UnitState } from './types';
+import { effectiveThreshold, opponentOf, wallBlocks } from './engine';
+import type { Action, GameState, PlayerId, PlayerState, SlotRef, UnitState } from './types';
 
 function effectiveHealth(unit: UnitState): number {
   return unit.hp + unit.armor;
@@ -32,7 +32,8 @@ export function chooseAiAction(state: GameState, seat: PlayerId): Action {
     );
     const spellIndex = me.hand.findIndex((cardId) => {
       const card = getCard(cardId);
-      return card.type === 'spell' && card.cost <= me.mana;
+      // The chain can backfire (Overload) — never gamble the last few Nexus HP on it.
+      return card.type === 'spell' && card.cost <= me.mana && me.nexusHp > card.spell.overloadSelfDamage;
     });
     if (spellIndex >= 0 && enemyUnits.length > 0) {
       const target = enemyUnits[0].ref;
@@ -76,21 +77,19 @@ export function chooseAiAction(state: GameState, seat: PlayerId): Action {
     if (useful) return { type: 'ACTIVATE', player: seat, unit: ref };
   }
 
-  const foeVanguard = foe.lanes.vanguard
-    .map((unit, slot) => ({ unit, slot }))
-    .filter((entry): entry is { unit: UnitState; slot: number } => entry.unit !== null)
-    .sort((a, b) => effectiveHealth(a.unit) - effectiveHealth(b.unit));
+  const foeHasWall = foe.lanes.vanguard.some(Boolean);
   for (const { ref, unit } of ready) {
     const card = getUnitCard(unit.cardId);
-    // Flyers strike over the wall: pick the weakest unit they can reach.
-    const flyerPick = card.keywords.includes('flying') && foeVanguard.length > 0
-      ? occupiedSlots(state, foe.id).sort((a, b) => effectiveHealth(a.unit) - effectiveHealth(b.unit))[0]
-      : undefined;
-    const target = flyerPick
-      ? ({ kind: 'unit', player: foe.id, ...flyerPick.ref } as const)
-      : foeVanguard.length > 0
-        ? ({ kind: 'unit', player: foe.id, lane: 'vanguard', slot: foeVanguard[0].slot } as const)
-        : ({ kind: 'nexus', player: foe.id } as const);
+    // An open Nexus goes first; otherwise the weakest unit in reach (flyers
+    // reach over the wall, and enemy flyers are in reach of everyone).
+    const reachable = foeHasWall
+      ? occupiedSlots(state, foe.id)
+          .filter(({ ref: at }) => !wallBlocks(foe, { kind: 'unit', ...at }, card))
+          .sort((a, b) => effectiveHealth(a.unit) - effectiveHealth(b.unit))
+      : [];
+    const target = reachable.length > 0
+      ? ({ kind: 'unit', player: foe.id, ...reachable[0].ref } as const)
+      : ({ kind: 'nexus', player: foe.id } as const);
     const threshold = effectiveThreshold(unit);
     const useDice =
       !!card.dice &&
@@ -103,5 +102,23 @@ export function chooseAiAction(state: GameState, seat: PlayerId): Action {
           card.attack + card.dice.effect.bonusDamage >= foe.nexusHp));
     return { type: 'ATTACK', player: seat, attacker: ref, target, useDice };
   }
-  return { type: 'END_TURN', player: seat };
+  return agileMove(me) ?? { type: 'END_TURN', player: seat };
+}
+
+/** After attacking: a wounded agile unit hides behind the wall, a healthy one mans an empty wall. */
+function agileMove(me: PlayerState): Action | null {
+  const wall = me.lanes.vanguard.filter(Boolean).length;
+  for (const lane of ['vanguard', 'sanctum'] as const) {
+    const to = lane === 'vanguard' ? 'sanctum' : 'vanguard';
+    const free = me.lanes[to].indexOf(null);
+    if (free < 0) continue;
+    for (const [slot, unit] of me.lanes[lane].entries()) {
+      if (!unit || unit.movedThisTurn || !getUnitCard(unit.cardId).keywords.includes('agile')) continue;
+      const wounded = unit.hp * 2 <= unit.maxHp;
+      if (lane === 'vanguard' ? wounded && wall > 1 : wall === 0) {
+        return { type: 'MOVE_UNIT', player: me.id, from: { lane, slot }, to: { lane: to, slot: free } };
+      }
+    }
+  }
+  return null;
 }

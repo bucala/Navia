@@ -1,9 +1,10 @@
 /**
  * Card catalog — GDD §4. All player-facing text is bilingual (sk/en).
  *
- * Attack values and mana costs of dice abilities are balancing
- * assumptions (the GDD specifies HP, rarity and mechanics but not attack
- * stats); tune them after playtesting. Emoji glyphs stand in for the
+ * Attack values and mana costs of dice abilities are balancing assumptions
+ * (the GDD specifies HP, rarity and mechanics but not attack stats). Tuned
+ * with AI-vs-AI simulations so that single-faction decks stay within a few
+ * percent of each other; re-run such a simulation before changing them. Emoji glyphs stand in for the
  * art files (public/art/) until they are added.
  */
 import type { CardDef, UnitCardDef } from './types';
@@ -24,8 +25,8 @@ export const MEGADRAK = define<UnitCardDef>({
   faction: 'lava',
   rarity: 'legendary',
   cost: 6,
-  attack: 3,
-  maxHp: 6,
+  attack: 4,
+  maxHp: 7,
   armor: 0,
   lane: 'vanguard',
   keywords: ['lavaTouch', 'acidTouch', 'pestControl'],
@@ -37,8 +38,8 @@ export const MEGADRAK = define<UnitCardDef>({
     effect: { kind: 'aoe' },
   },
   text: {
-    sk: 'Láva ∞: útoky zapaľujú. Kyselina ∞: útoky trvalo znižujú brnenie. Vyhubenie: tokeny zabíja okamžite. Kocka 3+ (2 many): útok zasiahne aj susedné sloty do kríža.',
-    en: 'Lava ∞: attacks ignite. Acid ∞: attacks permanently shred armor. Extermination: kills tokens instantly. Dice 3+ (2 mana): the attack also hits adjacent slots in a cross.',
+    sk: 'Láva ∞: útoky zapaľujú. Kyselina ∞: útoky trvalo znižujú brnenie. Vyhubenie: jednotku s 3 HP alebo menej zabije okamžite, aj cez brnenie. Kocka 3+ (2 many): útok zasiahne aj susedné sloty do kríža.',
+    en: 'Lava ∞: attacks ignite. Acid ∞: attacks permanently shred armor. Extermination: instantly kills a unit with 3 HP or less, even through armor. Dice 3+ (2 mana): the attack also hits adjacent slots in a cross.',
   },
   glyph: '🐉',
   art: '/art/megadrak.webp',
@@ -94,7 +95,7 @@ export const SALAMANDRA = define<UnitCardDef>({
   rarity: 'common',
   cost: 2,
   attack: 2,
-  maxHp: 3,
+  maxHp: 2,
   armor: 0,
   lane: 'vanguard',
   keywords: ['lavaTouch'],
@@ -114,7 +115,7 @@ export const OHNIVAK = define<UnitCardDef>({
   rarity: 'rare',
   cost: 3,
   attack: 2,
-  maxHp: 3,
+  maxHp: 2,
   armor: 0,
   lane: 'sanctum',
   keywords: ['flying', 'lavaTouch'],
@@ -134,7 +135,7 @@ export const MESHA = define<UnitCardDef>({
   rarity: 'rare',
   cost: 4,
   attack: 3,
-  maxHp: 5,
+  maxHp: 4,
   armor: 0,
   lane: 'vanguard',
   keywords: ['lavaTouch'],
@@ -162,9 +163,9 @@ export const MAHAKAPI = define<UnitCardDef>({
   faction: 'nature',
   rarity: 'legendary',
   cost: 6,
-  attack: 2,
-  maxHp: 6,
-  armor: 1,
+  attack: 3,
+  maxHp: 8,
+  armor: 2,
   lane: 'vanguard',
   keywords: ['advantage'],
   dice: {
@@ -226,8 +227,8 @@ export const ZLATY_GRYF = define<UnitCardDef>({
     effect: { kind: 'blessVanguard', heal: 2, armor: 1 },
   },
   text: {
-    sk: 'Kocka 3+ (2 many): každá tvoja jednotka vo Vanguarde si vylieči 2 HP a získa 1 brnenie.',
-    en: 'Dice 3+ (2 mana): each of your Vanguard units heals 2 HP and gains 1 armor.',
+    sk: 'Letec. Kocka 3+ (2 many): každá tvoja jednotka vo Vanguarde si vylieči 2 HP a získa 1 brnenie.',
+    en: 'Flyer. Dice 3+ (2 mana): each of your Vanguard units heals 2 HP and gains 1 armor.',
   },
   glyph: '🦅',
   art: '/art/zlaty_gryf.webp',
@@ -266,9 +267,9 @@ export const MAHISA = define<UnitCardDef>({
   name: { sk: 'Mahiša, Chrámový Býk', en: 'Mahisha, the Temple Bull' },
   faction: 'nature',
   rarity: 'rare',
-  cost: 5,
+  cost: 4,
   attack: 3,
-  maxHp: 7,
+  maxHp: 6,
   armor: 1,
   lane: 'vanguard',
   keywords: [],
@@ -296,8 +297,8 @@ export const CHEPRI = define<UnitCardDef>({
   cost: 4,
   attack: 2,
   maxHp: 5,
-  armor: 2,
-  lane: 'vanguard',
+  armor: 1,
+  lane: 'sanctum',
   keywords: ['flying'],
   dice: {
     label: { sk: 'Znovuzrodenie slnka', en: 'Rebirth of the Sun' },
@@ -425,7 +426,7 @@ export const CUAUHTLI = define<UnitCardDef>({
   rarity: 'rare',
   cost: 5,
   attack: 3,
-  maxHp: 4,
+  maxHp: 3,
   armor: 0,
   lane: 'sanctum',
   keywords: ['flying'],

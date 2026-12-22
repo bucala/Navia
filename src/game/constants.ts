@@ -22,5 +22,8 @@ export const OPENING_PLAYABLE_COST = 2;
 /** Safety cap for pathological stalled games (counts individual player turns). */
 export const MAX_MATCH_TURNS = 80;
 
+/** Vyhubenie kills anything at or below this many HP outright, past its armor. */
+export const EXTERMINATE_HP = 3;
+
 /** Damage one burn (Láva) stack deals at the start of the owner's turn. */
 export const BURN_TICK_DAMAGE = 1;

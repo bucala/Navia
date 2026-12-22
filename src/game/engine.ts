@@ -10,6 +10,7 @@
  */
 import {
   BURN_TICK_DAMAGE,
+  EXTERMINATE_HP,
   MAX_MANA,
   MAX_MATCH_TURNS,
   NEXUS_HP,
@@ -176,7 +177,7 @@ function damageNexus(state: GameState, player: PlayerId, amount: number): void {
   }
 }
 
-/** Armor absorbs damage first; pestControl kills tokens outright, past shields. */
+/** Armor absorbs damage first; pestControl kills weakened units outright, past their armor. */
 function damageUnit(
   state: GameState,
   owner: PlayerId,
@@ -188,7 +189,7 @@ function damageUnit(
   const unit = unitAt(player, ref);
   if (!unit) return;
   const card = cardOf(unit);
-  if (opts.pestControl && card.token) {
+  if (opts.pestControl && unit.hp <= EXTERMINATE_HP) {
     unit.hp = 0;
     logMsg(state, 'exterminate', { card: card.id });
   } else {
@@ -249,16 +250,19 @@ export function crossNeighbors(ref: SlotRef): SlotRef[] {
 
 /**
  * The vanguard wall: while it stands, sanctum and Nexus cannot be attacked.
- * Flyers soar over it to strike sanctum units — the Nexus stays protected.
+ * Flyers live above it: they strike sanctum units behind the wall, and the
+ * wall can't hide them either. The Nexus stays protected from everyone.
  */
 export function wallBlocks(
   defender: Pick<PlayerState, 'lanes'>,
-  target: { kind: 'nexus' } | { kind: 'unit'; lane: LaneId },
+  target: { kind: 'nexus' } | ({ kind: 'unit' } & SlotRef),
   attackerCard: UnitCardDef,
 ): boolean {
   if (!laneHasUnits(defender, 'vanguard')) return false;
   if (target.kind === 'nexus') return true;
-  return target.lane === 'sanctum' && !attackerCard.keywords.includes('flying');
+  if (target.lane === 'vanguard' || attackerCard.keywords.includes('flying')) return false;
+  const unit = defender.lanes.sanctum[target.slot];
+  return !(unit && cardOf(unit).keywords.includes('flying'));
 }
 
 function assertLegalTarget(state: GameState, attacker: PlayerId, target: TargetRef, attackerCard: UnitCardDef): void {
