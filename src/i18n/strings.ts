@@ -161,7 +161,7 @@ export const STRINGS = {
   result_sub_nexus_lost: { sk: 'Tvoj Nexus padol.', en: 'Your Nexus has fallen.' },
   result_sub_nexus_fell: { sk: 'Nexus hráča {player} padol.', en: "{player}'s Nexus has fallen." },
   result_sub_turn_limit: { sk: 'Rozhodol limit ťahov — vyhráva silnejší Nexus.', en: 'Decided by the turn limit — the stronger Nexus wins.' },
-  result_sub_conceded: { sk: 'Zápas si ukončil(a) vzdaním.', en: 'You conceded the match.' },
+  result_sub_conceded: { sk: 'Tento zápas vzdávaš.', en: 'You conceded the match.' },
   result_sub_foe_conceded: { sk: '{player} vzdáva zápas.', en: '{player} conceded the match.' },
   result_sub_forfeit: { sk: 'Zápas sa skončil vzdaním po vypršaní času.', en: 'The match ended in a forfeit on time.' },
   stats_title: { sk: 'Štatistiky zápasu', en: 'Match statistics' },

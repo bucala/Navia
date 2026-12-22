@@ -336,7 +336,7 @@ function OnlineMatch({
               {copied ? t('copied') : t('copy')}
             </button>
           </div>
-          <p className="text-xs text-amber-100/50">{t('waiting_share')}</p>
+          <p className="text-xs text-amber-100/70">{t('waiting_share')}</p>
           <button onClick={onLeave} className="navia-back-btn">
             {t('back_menu')}
           </button>
@@ -369,7 +369,7 @@ function OnlineMatch({
         <span className={`min-w-0 truncate ${pending ? 'animate-pulse' : ''}`}>{turnStatus}</span>
         {!offline && <TurnClock deadline={state.turnDeadline} />}
         {foeOffline && <span role="status" className="shrink-0 text-red-300">{t('opp_offline', { name: foeName })}</span>}
-        <span className="hidden shrink-0 text-amber-100/40 sm:inline">{t('room_label', { id: roomId })}</span>
+        <span className="hidden shrink-0 text-amber-100/70 sm:inline">{t('room_label', { id: roomId })}</span>
       </GameStatusOverlay>
       <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
         <Board state={state} dispatch={sendAction} viewpoint={seat} canAct={canAct} onShowLog={() => setLogOpen(true)} />

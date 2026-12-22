@@ -1,7 +1,7 @@
 {
   "name": "navia",
   "private": true,
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Navia — multiplayer CCG s taktickými líniami a kockovým D6 enginom.",
   "type": "module",
   "scripts": {
@@ -11,6 +11,7 @@
     "validate:deploy": "node scripts/validate-deploy-config.mjs",
     "preview": "vite preview",
     "deploy": "npm run build && npm run validate:deploy && wrangler d1 migrations apply pantheon-db --remote && wrangler deploy",
+    "test:e2e": "playwright test",
     "test": "vitest run",
     "test:watch": "vitest",
     "icons": "node scripts/generate-icons.mjs",
@@ -28,15 +29,16 @@
   "devDependencies": {
     "@capacitor/cli": "^8.5.3",
     "@cloudflare/workers-types": "^4.20260701.1",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/vite": "^4.1.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.6.3",
     "vite": "^6.0.0",
-    "vitest": "^3.2.6",
+    "vitest": "^5.1.2",
     "wrangler": "^4.106.0"
   }
 }

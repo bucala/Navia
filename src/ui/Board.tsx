@@ -420,7 +420,7 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
               </span>
             </div>
           </div>
-          {!selectedUnit.ready && <span className="italic text-stone-500">{t('action_exhausted')}</span>}
+          {!selectedUnit.ready && <span className="italic text-stone-400">{t('action_exhausted')}</span>}
           {selectedUnitCard.dice?.activation && selectedUnit.ready && state.phase === 'combat' && (
             <button
               onClick={() => act({ type: 'ACTIVATE', player: me.id, unit: selection.ref })}
@@ -461,7 +461,7 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
           onClickCapture={handScroll.onClickCapture}
           className="no-scrollbar relative z-10 flex min-h-0 min-w-0 w-full flex-1 cursor-grab items-stretch gap-3 overflow-x-auto overflow-y-hidden px-4 pb-4 pt-[clamp(1.9rem,6dvh,3.25rem)] active:cursor-grabbing sm:gap-4 compact:grid compact:auto-rows-max compact:grid-cols-3 compact:gap-2 compact:overflow-y-auto compact:px-1.5 compact:pt-5"
         >
-          {me.hand.length === 0 && <span className="py-6 text-xs text-amber-100/40">{t('hand_empty')}</span>}
+          {me.hand.length === 0 && <span className="py-6 text-xs text-amber-100/70">{t('hand_empty')}</span>}
           {me.hand.map((cardId, i) => (
             // `contents` keeps the flex layout; the wrapper only listens for the hold preview.
             <div key={handKeys[i]} className="contents" {...previewGesture({ cardId }, { hover: false })}>

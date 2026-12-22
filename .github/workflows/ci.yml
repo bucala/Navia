@@ -27,3 +27,9 @@ jobs:
 
       - name: Typová kontrola + produkčný build
         run: npm run build
+
+      # Skutočný prehliadač proti lokálnemu Workeru (wrangler dev s D1).
+      - name: UI testy (Playwright)
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e

@@ -91,7 +91,7 @@ export function DeckPicker({ seats, onStart }: { seats: string[]; onStart: (deck
         >
           {t('deckpick_start')}
         </button>
-        <p className="mt-3 text-center text-xs text-stone-500">{t('deckpick_hint')}</p>
+        <p className="mt-3 text-center text-xs text-stone-400">{t('deckpick_hint')}</p>
       </div>
     </div>
   );

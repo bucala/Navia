@@ -211,7 +211,7 @@ export function WinnerOverlay({ state, viewpoint, stats, onNewGame, backToMenu =
             ))}
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-stone-500">{t('stat_turns', { n: state.turn })}</p>
+        <p className="mt-2 text-xs text-stone-400">{t('stat_turns', { n: state.turn })}</p>
 
         <button autoFocus onClick={onNewGame} className="navia-btn mt-5 px-6 py-2">
           {t(backToMenu ? 'back_to_menu_win' : 'new_game')}

@@ -10,6 +10,64 @@ teda dočasne odkaz mať nemusí).
 
 ## [Unreleased]
 
+## [0.14.0] — Stabilný online zápas, vyvážené frakcie a karty s hrúbkou 1 mm
+
+Zapracovanie komplexného auditu hry: online zápas prežije výpadok spojenia,
+frakcie majú podobnú šancu na výhru, hra sa dá hrať aj na telefóne na šírku a
+karty majú rovnaký líc a rub s viditeľnou hranou.
+
+### Pridané
+- **Automatický návrat do zápasu:** po výpadku siete sa hra sama pripája
+  znova, plocha ostáva zobrazená a hráč vidí, že sa čaká na spojenie. Aj
+  tiché prerušenie (prepnutie z Wi-Fi na dáta) odhalí kontrola spojenia.
+- **Stav súpera:** keď súper stratí spojenie, objaví sa to pri hodinách ťahu.
+- **Vzdanie zápasu:** tlačidlo MENU sa počas online zápasu najprv spýta:
+  zostať, vzdať zápas alebo odísť a vrátiť sa neskôr kódom miestnosti.
+- **Pokračovanie rozohranej hry:** zápas proti Duchovi Arény aj hra pri
+  jednom stole sa priebežne ukladajú v zariadení.
+- **Rozloženie pre telefón na šírku:** aréna vľavo, ruka vpravo. PWA už
+  nevynucuje otočenie na šírku.
+- **Automatické nasadenie servera** z vetvy `main` (`deploy-worker.yml`).
+- **Testy v skutočnom prehliadači** (Playwright) proti lokálnemu Workeru:
+  menu, karta, uložená hra, päť veľkostí obrazovky a online zápas s výpadkom.
+
+### Zmenené
+- **Karty:** líc a rub majú rovnaký obrys, oblé rohy, bronzový lem aj hranu.
+  Karta je hrubá 1 mm a hranu vidno aj pri pohľade spredu, rovnako na
+  jednotkách na ploche a na ťahacích kôpkach.
+- **Jednotky na ploche:** útok, brnenie a životy sú veľké odznaky v rohoch,
+  čitateľné aj na telefóne so šírkou 360 px.
+- **Letci:** predný voj ich už neukryje, letca v Sanctum smie napadnúť každá
+  jednotka.
+- **Vyhubenie** (Megadrak) okamžite zabije jednotku s 3 a menej HP, aj cez
+  brnenie; predtým fungovalo len na jedinú kartu v hre.
+- **Vyváženie** podľa tisícok simulovaných zápasov — frakčné balíčky vyhrávali
+  38 až 86 % zápasov, teraz sa líšia len o niekoľko percent:
+  - silnejšie: Megadrak 4/7, Mahákapi 3/8 a 2 brnenie, Mahiša za 4 many (3/6),
+    Chepri sa presunul do Sancta (5 HP, 1 brnenie),
+  - slabšie: Meša 3/4, Vták Ohnivák 2/2, Salamandra 2/2, Cuauhtli 3/3.
+- **Duch Arény** využíva odkrytých letcov, skrýva zraneného Wukonga za predný
+  voj a neriskuje zaklínadlo, ktoré by ho mohlo pripraviť o posledné životy.
+- **Zmenšený text karty** sa na veľkom náhľade zobrazí celý a panel vybranej
+  jednotky už nezakrýva vlastné Sanctum.
+
+### Opravené
+- Hostiteľ, ktorý čakal na priateľa dlhšie než 5 minút, prišiel o miestnosť.
+- Rýchla hra mohla spárovať hráča s niekým, kto už odišiel.
+- ELO v hlavičke sa po zápase neobnovilo a pri výpadku profilu zmizlo.
+- Štýly dizajnu prebíjali pomocné triedy, takže sa neprejavili niektoré
+  veľkosti, odsadenia a skrytie prvkov na počítači.
+- Zvýraznenie cieľov útoku zoslabovalo čísla na jednotkách.
+- Zlatému Gryfovi chýbalo v texte, že je letec.
+- Server odpovedal na nesprávne typy údajov chybou 500 namiesto 400.
+- Niektoré sivé texty mali slabý kontrast.
+
+### Bezpečnosť
+- Hlavičky Content-Security-Policy, `nosniff`, Referrer-Policy a
+  Permissions-Policy (`public/_headers`).
+- Aktualizované vývojárske závislosti: z 27 hlásených zraniteľností zostalo 7,
+  všetky v nástrojoch Capacitoru bez dostupnej opravy. Hra samotná nemá žiadnu.
+
 ## [0.13.0] — Jednotný vzhľad, balíčky v každom režime a férový štart
 
 Najväčšia aktualizácia od redizajnu: hra dostala jednotný orechovo-bronzový

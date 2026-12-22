@@ -120,7 +120,7 @@ export function DeckBuilder({ onBack }: { onBack: () => void }) {
           </button>
 
           <div className="mt-4 space-y-2">
-            {decks.length === 0 && <p className="text-sm text-stone-500">{t('decks_none')}</p>}
+            {decks.length === 0 && <p className="text-sm text-stone-400">{t('decks_none')}</p>}
             {decks.map((deck) => (
               <div key={deck.id} className="flex flex-col gap-2">
                 <div className="menu-button flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
@@ -142,7 +142,7 @@ export function DeckBuilder({ onBack }: { onBack: () => void }) {
                         {deck.name}{' '}
                         {active === deck.id && <span className="text-xs font-normal text-amber-400">{t('decks_active')}</span>}
                       </span>
-                      <span className="block text-xs text-stone-500">{t('decks_cards', { n: deck.cards.length })}</span>
+                      <span className="block text-xs text-stone-400">{t('decks_cards', { n: deck.cards.length })}</span>
                     </span>
                   </button>
                   {active !== deck.id && (
@@ -268,7 +268,7 @@ function DeckEditor({
                   >
                     −
                   </button>
-                  <span className={`w-8 text-center font-bold ${count > 0 ? 'text-amber-200' : 'text-stone-600'}`}>
+                  <span className={`w-8 text-center font-bold ${count > 0 ? 'text-amber-200' : 'text-stone-400'}`}>
                     {count}/{MAX_COPIES}
                   </span>
                   <button
