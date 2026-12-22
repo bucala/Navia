@@ -120,6 +120,9 @@ function resultReason(state: GameViewState, viewpoint: PlayerId | null): { key: 
   const loser = opponentOf(winner);
   const recent = state.log.slice(-6);
   if (recent.some((e) => e.kind === 'msg' && e.msgKey === 'timeoutForfeit')) return { key: 'result_sub_forfeit' };
+  if (recent.some((e) => e.kind === 'msg' && e.msgKey === 'concede')) {
+    return viewpoint === loser ? { key: 'result_sub_conceded' } : { key: 'result_sub_foe_conceded', player: state.players[loser].name };
+  }
   if (state.players[loser].nexusHp > 0) return { key: 'result_sub_turn_limit' };
   if (viewpoint === loser) return { key: 'result_sub_nexus_lost' };
   if (viewpoint === winner) return { key: 'winner_sub' };

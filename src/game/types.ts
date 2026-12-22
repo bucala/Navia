@@ -158,6 +158,7 @@ export type MsgKey =
   | 'turnLimit'
   | 'turnTimedOut'
   | 'timeoutForfeit'
+  | 'concede'
   | 'summon'
   | 'enterCombat'
   | 'nexusDamage'

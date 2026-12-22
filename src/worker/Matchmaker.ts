@@ -7,6 +7,8 @@
  * heartbeat are considered abandoned (closed tab) and get replaced, so
  * nobody is ever matched into a dead room.
  */
+import type { Env } from './env';
+import { PRESENCE_PATH } from './presence';
 import { generateRoomCode } from './roomCode';
 
 interface WaitingEntry {
@@ -14,10 +16,14 @@ interface WaitingEntry {
   ticketId: string;
   /** Last heartbeat (ms since epoch). */
   seenAt: number;
+  /** When the seeker opened the room; missing on entries from older versions. */
+  createdAt?: number;
 }
 
 /** Entries older than this are abandoned. */
 const WAITING_TTL_MS = 90_000;
+/** A fresh host may still be opening the socket — don't check presence yet. */
+const CONNECT_GRACE_MS = 5_000;
 const QUEUE_TICKET_TTL_MS = 30 * 60_000;
 const RATE_WINDOW_MS = 60_000;
 const JOIN_RATE_LIMIT = 30;
@@ -57,10 +63,12 @@ function randomToken(bytes = 24): string {
 
 export class Matchmaker {
   private readonly ctx: DurableObjectState;
+  private readonly env?: Pick<Env, 'GAME_ROOM'>;
   private readonly rateBuckets = new Map<string, RateBucket>();
 
-  constructor(ctx: DurableObjectState) {
+  constructor(ctx: DurableObjectState, env?: Pick<Env, 'GAME_ROOM'>) {
     this.ctx = ctx;
+    this.env = env;
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -96,9 +104,10 @@ export class Matchmaker {
   private async join(): Promise<Response> {
     const waiting = await this.ctx.storage.get<WaitingEntry>('waiting');
     if (waiting && Date.now() - waiting.seenAt < WAITING_TTL_MS) {
-      // Someone is waiting — pair up in their room.
+      // Claim the entry before the presence check so that two seekers arriving
+      // together can't both be sent to the same host.
       await this.ctx.storage.delete('waiting');
-      return Response.json({ roomId: waiting.roomId, matched: true });
+      if (await this.hostPresent(waiting)) return Response.json({ roomId: waiting.roomId, matched: true });
     }
     // Queue is empty (or stale) — this player opens a fresh room and waits.
     const roomId = generateRoomCode();
@@ -113,8 +122,23 @@ export class Matchmaker {
       roomId,
       ticketId: payload.ticketId,
       seenAt: Date.now(),
+      createdAt: Date.now(),
     } satisfies WaitingEntry);
     return Response.json({ roomId, matched: false, queueTicket: await this.signTicket(payload) });
+  }
+
+  /** Asks the room whether its host is still connected (closed tabs leave the entry behind). */
+  private async hostPresent(entry: WaitingEntry): Promise<boolean> {
+    if (!this.env) return true;
+    if (entry.createdAt && Date.now() - entry.createdAt < CONNECT_GRACE_MS) return true;
+    try {
+      const room = this.env.GAME_ROOM.get(this.env.GAME_ROOM.idFromName(entry.roomId));
+      const response = await room.fetch(`https://room${PRESENCE_PATH}`);
+      return ((await response.json()) as { present: boolean }).present;
+    } catch (e) {
+      console.error('presence check failed', e);
+      return true;
+    }
   }
 
   private async heartbeat(payload: QueueTicketPayload): Promise<Response> {

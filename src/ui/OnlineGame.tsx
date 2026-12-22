@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { errorText, useLang } from '../i18n';
 import { apiUrl, publicAppUrl } from '../net/api';
 import { getPlayerName, setPlayerName as persistPlayerName } from '../net/profile';
 import { useMultiplayerGame } from '../net/useMultiplayerGame';
+import { useProfileContext } from '../net/ProfileContext';
 import { Board } from './Board';
+import { Dialog } from './Dialogs';
 import {
   GameOverlays,
   GameStatusOverlay,
@@ -44,6 +46,9 @@ function TurnClock({ deadline }: { deadline?: number }) {
   );
 }
 
+/** Paired by quick match, but the other side never connected: search again. */
+const NO_SHOW_MS = 20_000;
+
 /** Lobby → waiting room → online match. */
 export function OnlineGame({
   onExit,
@@ -57,6 +62,8 @@ export function OnlineGame({
   const [joinCode, setJoinCode] = useState('');
   const [roomId, setRoomId] = useState<string | null>(roomFromUrl);
   const [quickMatch, setQuickMatch] = useState(false);
+  /** Quick match found a room with someone already in it. */
+  const [matched, setMatched] = useState(false);
   const [queueTicket, setQueueTicket] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const { toast, showToast } = useToast();
@@ -90,12 +97,13 @@ export function OnlineGame({
     try {
       const res = await fetch(apiUrl('/api/matchmaking/join'), { method: 'POST' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const { roomId: found, queueTicket: ticket } = (await res.json()) as {
+      const { roomId: found, matched: paired, queueTicket: ticket } = (await res.json()) as {
         roomId: string;
         matched: boolean;
         queueTicket?: string;
       };
       setQuickMatch(true);
+      setMatched(paired);
       setQueueTicket(ticket ?? null);
       setRoomInUrl(found);
       setRoomId(found);
@@ -133,8 +141,13 @@ export function OnlineGame({
   const leaveRef = useRef(leave);
   leaveRef.current = leave;
 
+  /** Set by a running match: asks before the header's MENU button leaves it. */
+  const confirmLeaveRef = useRef<(() => boolean) | null>(null);
+
   useEffect(() => {
-    registerCleanup(() => leaveRef.current());
+    registerCleanup(() => {
+      if (!confirmLeaveRef.current?.()) leaveRef.current();
+    });
     return () => registerCleanup(null);
   }, [registerCleanup]);
 
@@ -180,10 +193,14 @@ export function OnlineGame({
 
   return (
     <OnlineMatch
+      key={roomId}
       roomId={roomId}
       playerName={playerName.trim() || t('you')}
       quickMatch={quickMatch}
       queueTicket={queueTicket}
+      matched={matched}
+      confirmLeaveRef={confirmLeaveRef}
+      onNoShow={quickPlay}
       onLeave={leave}
     />
   );
@@ -194,12 +211,19 @@ function OnlineMatch({
   playerName,
   quickMatch,
   queueTicket,
+  matched,
+  confirmLeaveRef,
+  onNoShow,
   onLeave,
 }: {
   roomId: string;
   playerName: string;
   quickMatch: boolean;
   queueTicket: string | null;
+  matched: boolean;
+  /** Filled while a match runs; returns true when it took over the exit. */
+  confirmLeaveRef: MutableRefObject<(() => boolean) | null>;
+  onNoShow: () => void;
   onLeave: () => void;
 }) {
   const { lang, t } = useLang();
@@ -208,7 +232,8 @@ function OnlineMatch({
     (code: string) => showToast(errorText(lang, code)),
     [showToast, lang],
   );
-  const { status, seat, state, seats, pending, sendAction } = useMultiplayerGame(roomId, playerName, onServerError);
+  const { status, seat, state, seats, online, pending, canConcede, sendAction, concede } = useMultiplayerGame(roomId, playerName, onServerError);
+  const [leaving, setLeaving] = useState(false);
   const { diceEvent, shake } = useDiceFeedback(state);
   const [logOpen, setLogOpen] = useLogPanelState();
   const stats = useMatchStats(state);
@@ -231,6 +256,42 @@ function OnlineMatch({
     }, 30_000);
     return () => clearInterval(interval);
   }, [quickMatch, queueTicket, roomId, status]);
+
+  // Paired up, but the other side is gone (closed tab, lost signal): look for
+  // someone else instead of waiting for them.
+  const noShow = quickMatch && status === 'waiting' && (matched || (seats.p1 !== null && seats.p2 !== null));
+  const onNoShowRef = useRef(onNoShow);
+  onNoShowRef.current = onNoShow;
+  useEffect(() => {
+    if (!noShow) return;
+    const timer = setTimeout(() => {
+      showToast(t('waiting_requeue'));
+      onNoShowRef.current();
+    }, NO_SHOW_MS);
+    return () => clearTimeout(timer);
+  }, [noShow, showToast, t]);
+
+  const running = state !== null && !state.winner && status !== 'closed';
+  useEffect(() => {
+    if (!running) {
+      setLeaving(false);
+      return;
+    }
+    confirmLeaveRef.current = () => {
+      setLeaving(true);
+      return true;
+    };
+    return () => {
+      confirmLeaveRef.current = null;
+    };
+  }, [running, confirmLeaveRef]);
+
+  // The server has written the new rating by the time the winner arrives.
+  const { refresh } = useProfileContext();
+  const finished = Boolean(state?.winner);
+  useEffect(() => {
+    if (finished) void refresh();
+  }, [finished, refresh]);
 
   const inviteUrl = new URL(publicAppUrl('/'));
   inviteUrl.searchParams.set('room', roomId);
@@ -286,9 +347,14 @@ function OnlineMatch({
   }
 
   const myTurn = state.active === seat;
-  const canAct = myTurn && !pending && !state.winner;
-  const foeName = seats[seat === 'p1' ? 'p2' : 'p1'] ?? t('opponent');
-  const turnStatus = pending
+  const offline = status !== 'playing';
+  const canAct = myTurn && !pending && !offline && !state.winner;
+  const foeSeat = seat === 'p1' ? 'p2' : 'p1';
+  const foeName = seats[foeSeat] ?? t('opponent');
+  const foeOffline = !offline && !online[foeSeat] && !state.winner;
+  const turnStatus = offline
+    ? t('reconnecting')
+    : pending
     ? t('pending')
     : myTurn
       ? t('your_turn')
@@ -298,16 +364,33 @@ function OnlineMatch({
     <div className={`relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden ${shake ? 'shake' : ''}`}>
       <GameStatusOverlay
         announcement={turnStatus}
-        className={myTurn ? 'border-amber-500/80 text-amber-100' : 'text-amber-100/70'}
+        className={offline ? 'border-red-500/70 text-red-200' : myTurn ? 'border-amber-500/80 text-amber-100' : 'text-amber-100/70'}
       >
         <span className={`min-w-0 truncate ${pending ? 'animate-pulse' : ''}`}>{turnStatus}</span>
-        <TurnClock deadline={state.turnDeadline} />
+        {!offline && <TurnClock deadline={state.turnDeadline} />}
+        {foeOffline && <span role="status" className="shrink-0 text-red-300">{t('opp_offline', { name: foeName })}</span>}
         <span className="hidden shrink-0 text-amber-100/40 sm:inline">{t('room_label', { id: roomId })}</span>
       </GameStatusOverlay>
       <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
         <Board state={state} dispatch={sendAction} viewpoint={seat} canAct={canAct} onShowLog={() => setLogOpen(true)} />
         <LogPanel state={state} open={logOpen} onOpenChange={setLogOpen} />
       </div>
+
+      {leaving && (
+        <Dialog title={t('leave_title')} body={t('leave_body', { id: roomId })} onDismiss={() => setLeaving(false)}>
+          <button autoFocus onClick={() => setLeaving(false)} className="navia-btn navia-btn--fire py-2.5 text-sm">
+            {t('leave_stay')}
+          </button>
+          {canConcede && !offline && (
+            <button onClick={() => { concede(); setLeaving(false); }} className="navia-btn py-2.5 text-sm">
+              {t('concede')}
+            </button>
+          )}
+          <button onClick={onLeave} className="navia-btn py-2.5 text-sm">
+            {t('leave_go')}
+          </button>
+        </Dialog>
+      )}
 
       {toast && <Toast message={toast} />}
       <GameOverlays diceEvent={diceEvent} />

@@ -86,4 +86,15 @@ describe('handleApi', () => {
     );
     expect(res!.status).toBe(409);
   });
+
+  it('answers wrongly typed fields with 400 instead of crashing', async () => {
+    const fake = fakeEnv([]);
+    for (const [path, body] of [
+      ['/api/profile', { name: 5 }],
+      ['/api/profile', { playerId: 1, secret: 2 }],
+      ['/api/decks/save', { playerId: 'p1', secret: 's', deckId: { a: 1 }, cards: STARTER_DECK }],
+    ] as const) {
+      expect((await handleApi(post(path, body), fake.env))!.status).toBe(400);
+    }
+  });
 });

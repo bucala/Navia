@@ -128,4 +128,40 @@ describe('Matchmaker', () => {
     const res = await mm.fetch(new Request('https://mm.internal/nope', { method: 'POST' }));
     expect(res.status).toBe(404);
   });
+
+  describe('host presence', () => {
+    const env = (present: boolean) =>
+      ({
+        GAME_ROOM: {
+          idFromName: (name: string) => name,
+          get: () => ({ fetch: async () => Response.json({ present }) }),
+        },
+      }) as unknown as ConstructorParameters<typeof Matchmaker>[1];
+
+    /** Opens a room and ages it past the grace period for connecting. */
+    async function waitingHost(ctx: DurableObjectState, mm: Matchmaker): Promise<JoinBody> {
+      const first = (await (await mm.fetch(request('join'))).json()) as JoinBody;
+      const entry = (await ctx.storage.get('waiting')) as { createdAt: number };
+      await ctx.storage.put('waiting', { ...entry, createdAt: Date.now() - 60_000 });
+      return first;
+    }
+
+    it('does not pair a seeker with a host who already left', async () => {
+      const ctx = fakeCtx();
+      const mm = new Matchmaker(ctx, env(false));
+      const gone = await waitingHost(ctx, mm);
+      const seeker = (await (await mm.fetch(request('join'))).json()) as JoinBody;
+      expect(seeker.matched).toBe(false);
+      expect(seeker.roomId).not.toBe(gone.roomId);
+      expect(((await ctx.storage.get('waiting')) as { roomId: string }).roomId).toBe(seeker.roomId);
+    });
+
+    it('pairs a seeker with a host who is still connected', async () => {
+      const ctx = fakeCtx();
+      const mm = new Matchmaker(ctx, env(true));
+      const host = await waitingHost(ctx, mm);
+      const seeker = (await (await mm.fetch(request('join'))).json()) as JoinBody;
+      expect(seeker).toMatchObject({ matched: true, roomId: host.roomId });
+    });
+  });
 });

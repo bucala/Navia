@@ -20,6 +20,10 @@ describe('parseClientMessage', () => {
     expect(msg).toEqual({ type: 'ACTION', action });
   });
 
+  it('parses CONCEDE and drops anything sent along with it', () => {
+    expect(parseClientMessage(JSON.stringify({ type: 'CONCEDE', seat: 'p2' }))).toEqual({ type: 'CONCEDE' });
+  });
+
   it('rejects malformed JSON', () => {
     expect(parseClientMessage('{not json')).toBeNull();
   });
