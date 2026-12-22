@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Phones held sideways: too short to stack arena and hand, so they sit side by side. */
+@custom-variant compact (@media (max-height: 500px) and (orientation: landscape));
+
 /* Shared look: a stitched fractal-noise tile (no download) gives every
    walnut surface a fine grain; --bevel is the lit top edge of carved wood. */
 :root {
@@ -44,6 +47,9 @@ body {
   -webkit-user-select: text;
 }
 
+/* Component classes live in a layer so that Tailwind utilities on the same
+   element (lg:hidden, px-6, text-sm…) win over them, as they are written to. */
+@layer components {
 /* Soft golden rune specks + soft vignette above the stone backdrop. */
 .app-bg {
   position: relative;
@@ -315,52 +321,80 @@ body {
    The transparent middle lets the element's own background/art show through. */
 .card-frame {
   border-style: solid;
-  border-width: 11px;
+  border-width: clamp(5px, 8cqw, 14px);
   border-image-repeat: stretch;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7), 0 0 10px rgba(245, 158, 11, 0.25);
-  transition: box-shadow 0.2s ease-in-out, transform 0.2s ease-in-out;
 }
 .card-frame--common { border-image-source: url('/art/frames/frame-common.svg'); border-image-slice: 34; }
 .card-frame--rare {
   border-image-source: url('/art/frames/frame-rare.svg');
   border-image-slice: 34;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7), 0 0 12px rgba(56, 189, 248, 0.35);
 }
 .card-frame--legendary {
   border-image-source: url('/art/frames/frame-legendary.svg');
   border-image-slice: 40;
-  border-width: 13px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75), 0 0 18px rgba(251, 191, 36, 0.5);
+  border-width: clamp(6px, 9cqw, 16px);
 }
 
+/* A unit on the board: the same object as the card, just smaller. */
 .slot-frame {
-  border-style: solid;
-  border-width: 6px;
+  --card-t: clamp(2px, 4cqw, 1mm);
+  --card-rim: 1.5px;
+  /* Stands a little over the alcove's rim, with room for its own bottom edge. */
+  inset: -3px -3px calc(var(--card-t) - 3px);
+  --frame: clamp(2px, 6cqw, 6px);
+  border: var(--frame) solid transparent;
   border-image-repeat: stretch;
-  box-shadow: 0 6px 10px -3px rgba(0, 0, 0, 0.75), 0 2px 4px rgba(0, 0, 0, 0.5), 0 0 6px rgba(245, 158, 11, 0.15);
+  box-shadow: var(--card-edge), 0 calc(var(--card-t) + 5px) 9px rgba(0, 0, 0, 0.65), 0 0 10px var(--card-glow, transparent);
 }
 .slot-frame--common { border-image-source: url('/art/frames/frame-common.svg'); border-image-slice: 34; }
-.slot-frame--rare {
-  border-image-source: url('/art/frames/frame-rare.svg');
-  border-image-slice: 34;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6), 0 0 8px rgba(56, 189, 248, 0.25);
-}
-.slot-frame--legendary {
-  border-image-source: url('/art/frames/frame-legendary.svg');
-  border-image-slice: 40;
-  border-width: 7px;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.75), 0 0 12px rgba(251, 191, 36, 0.4);
+.slot-frame--rare { --card-glow: rgba(150, 110, 235, 0.35); border-image-source: url('/art/frames/frame-rare.svg'); border-image-slice: 34; }
+.slot-frame--legendary { --card-glow: rgba(251, 191, 36, 0.45); border-image-source: url('/art/frames/frame-legendary.svg'); border-image-slice: 40; }
+
+/* Recessed stone alcove for empty/filled board slots. Its size drives the
+   token inside (cqw), so HP stays readable from phones to desktops. */
+.lane-slots {
+  container-type: size;
 }
 
-/* Recessed stone alcove for empty/filled board slots. */
 .slot-alcove {
-  border-style: solid;
-  border-width: 8px;
+  /* The largest 4:5 slot that fits the lane both ways. */
+  --slot-w: min(80cqh, 23cqw, 7rem);
+  flex: none;
+  width: var(--slot-w);
+  height: calc(var(--slot-w) * 1.25);
+  container-type: size;
+  border: clamp(3px, 0.95dvh, 8px) solid transparent;
   border-image-source: url('/art/frames/slot-alcove.svg');
   border-image-slice: 28;
   border-image-repeat: stretch;
+  background-color: rgba(12, 10, 9, 0.7);
   box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.8), 0 1px 3px rgba(255, 255, 255, 0.05);
 }
+
+/* Attack, armor and HP pinned to the token's corners. */
+.token-stat {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: clamp(14px, 33cqw, 30px);
+  height: clamp(13px, 27cqw, 24px);
+  padding-inline: clamp(1px, 4cqw, 5px);
+  border: 1px solid rgba(0, 0, 0, 0.65);
+  border-radius: 999px;
+  color: #fff;
+  font-size: clamp(10px, 23cqw, 17px);
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+.token-stat svg,
+.token-stat img { width: clamp(0px, calc((100cqw - 56px) * 9), 0.7em); height: 0.7em; }
+.token-stat--attack { left: 0; bottom: 0; background: linear-gradient(#c2570c, #7c2d12); }
+.token-stat--hp { right: 0; bottom: 0; background: linear-gradient(#c81e1e, #7f1d1d); }
+.token-stat--armor { right: 0; bottom: clamp(14px, 29cqw, 26px); background: linear-gradient(#64748b, #334155); }
 
 /* High resolution arena battlefield map */
 .arena-bg {
@@ -399,6 +433,8 @@ body {
   z-index: 0;
   pointer-events: none;
   box-shadow: 0 0 10px rgba(251, 191, 36, 0.3);
+}
+
 }
 
 /* Keep every interaction visible to keyboard and switch-control users. */
@@ -455,6 +491,7 @@ body {
   display: none !important;
 }
 
+@layer components {
 /* ── Turn banner: a ribbon sweeping across the arena when the turn passes ── */
 .turn-banner {
   position: absolute;
@@ -725,17 +762,28 @@ body {
 
 /* ── 3D cards with real thickness ──
    A card is a preserve-3d body holding the front face, the shared card back
-   rotated 180°, and a stack of bronze "slices" between them. Seen face-on the
-   slices hide behind the faces; tilted or mid-flip they form a solid gilded
-   edge, so the card reads as a physical object. Driven by CSS variables:
-   --rx / --ry (tilt or drag), --flip (0deg | 180deg), --card-t (thickness). */
+   rotated 180°, and a stack of "slices" between them that form the solid edge.
+   Both faces share one silhouette (.card-shape), one bronze rim and one edge
+   colour, so front and back line up exactly while the card turns. Driven by
+   CSS variables: --rx / --ry (tilt or drag), --flip (0deg | 180deg) and
+   --card-t (thickness, 1mm by default). */
+
+/* 5:7 with round corners: 8 % of the width on both axes, as in the back art. */
+.card-shape {
+  border-radius: 8% / 5.714%;
+}
+
 .card3d {
   position: relative;
+  border-radius: 8% / 5.714%;
   --rx: 0deg;
   --ry: 0deg;
   --flip: 0deg;
-  --card-t: 4px;
+  --card-t: 1mm;
+  --card-glow: transparent;
 }
+.card3d--rare { --card-glow: rgba(150, 110, 235, 0.4); }
+.card3d--legendary { --card-glow: rgba(251, 191, 36, 0.45); }
 
 .card3d__body {
   position: absolute;
@@ -756,12 +804,26 @@ body {
   transition: none;
 }
 
+/* Seen straight on, the slices hide behind the face. The stacked shadows are
+   the card's own bottom edge, viewed slightly from above like a card on a
+   table: lit rim, bronze side, dark underside, then the shadow it casts. */
 .card3d__face {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   border-radius: inherit;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  box-shadow: var(--card-edge), 0 calc(var(--card-t) + 7px) 14px rgba(0, 0, 0, 0.6), 0 0 16px var(--card-glow, transparent);
+}
+
+.card3d,
+.card-edge {
+  --card-edge:
+    0 calc(var(--card-t) * 0.28) 0 #e7bd72,
+    0 calc(var(--card-t) * 0.72) 0 #a87434,
+    0 var(--card-t) 0 #4d3115,
+    0 calc(var(--card-t) + 1.5px) 1.5px rgba(0, 0, 0, 0.75);
 }
 
 .card3d__front {
@@ -772,12 +834,37 @@ body {
   transform: rotateY(180deg) translateZ(calc(var(--card-t) / 2));
 }
 
+/* The bronze rim both faces wear: a line that follows the round corners, lit
+   from the top left and falling into shade at the bottom right. */
+.card-rim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 var(--card-rim, 2px) #b98238,
+    inset 1.5px 1.5px 1px rgba(255, 232, 180, 0.75),
+    inset -1.5px -1.5px 1px rgba(45, 24, 8, 0.8),
+    inset 0 0 0 calc(var(--card-rim, 2px) + 1px) rgba(16, 9, 4, 0.7);
+}
+
+/* One layer of the edge. --shade darkens the middle layers, so the side reads
+   as a rounded bronze band instead of a flat strip. */
 .card3d__slice {
   position: absolute;
-  inset: 1px;
+  inset: 0.5px;
   border-radius: inherit;
-  background: linear-gradient(90deg, #5a3c1a, #d9ad62 30%, #f3d08c 50%, #d9ad62 70%, #5a3c1a);
+  background: linear-gradient(150deg, #f6d796, #c08a42 35%, #a87434 65%, #6b451c);
   transform: translateZ(calc(var(--card-t) * var(--z)));
+}
+
+.card3d__slice::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #2b1909;
+  opacity: var(--shade, 0);
 }
 
 /* Specular sheen that slides across the face as the card tilts. */
@@ -982,6 +1069,8 @@ body {
   .card3d__body {
     transition: none !important;
   }
+}
+
 }
 
 @media (prefers-reduced-motion: reduce) {

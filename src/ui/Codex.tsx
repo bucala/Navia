@@ -45,9 +45,9 @@ export function Codex({ onBack }: { onBack: () => void }) {
 
   const cardFront = (
     <div
-      className={`card-frame card-frame--${card.rarity} flex h-full w-full flex-col overflow-hidden rounded-[inherit] bg-gradient-to-b ${FACTION_BG[card.faction]} shadow-[0_15px_35px_rgba(0,0,0,0.8),_0_0_20px_rgba(245,158,11,0.2)]`}
+      className={`card-frame card-frame--${card.rarity} flex h-full w-full flex-col overflow-hidden rounded-[inherit] bg-gradient-to-b ${FACTION_BG[card.faction]}`}
     >
-      <div className="relative h-[230px] w-full shrink-0">
+      <div className="relative h-1/2 w-full shrink-0">
         <CardArt cardId={entry.cardId} className="h-full w-full object-cover object-top" glyphClass="text-8xl" />
         <span className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-stone-950 via-stone-950/40 to-transparent" />
         <span className="absolute left-3 top-3 flex h-10 w-10 rotate-45 items-center justify-center rounded border border-cyan-200 bg-gradient-to-br from-cyan-400 to-blue-700 shadow-xl">
@@ -131,6 +131,7 @@ export function Codex({ onBack }: { onBack: () => void }) {
             <div className="mx-auto shrink-0 xl:mx-0">
               <CodexCard
                 resetKey={entry.cardId}
+                rarity={card.rarity}
                   front={cardFront}
               />
             </div>

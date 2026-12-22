@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import type { Rarity } from '../game/types';
 import { useLang } from '../i18n';
 import { Card3D, prefersReducedMotion } from './Card3D';
 import { sfxCardFlip } from './sfx';
@@ -15,7 +16,7 @@ const HOVER_TILT = 14;
  * Spin and tilt are written straight to CSS variables — no React re-render
  * per pointer frame.
  */
-export function CodexCard({ front, resetKey }: { front: ReactNode; resetKey: string }) {
+export function CodexCard({ front, rarity, resetKey }: { front: ReactNode; rarity: Rarity; resetKey: string }) {
   const { t } = useLang();
   const root = useRef<HTMLDivElement>(null);
   const angle = useRef(0);
@@ -104,9 +105,10 @@ export function CodexCard({ front, resetKey }: { front: ReactNode; resetKey: str
         onPointerCancel={onPointerUp}
         onPointerLeave={onPointerLeave}
         className="cursor-grab touch-pan-y select-none active:cursor-grabbing"
-        style={{ ['--card-persp' as string]: '1100px' }}
+        style={{ ['--card-persp' as string]: '1100px', ['--card-rim' as string]: '3px' }}
       >
-        <Card3D front={front} thickness={7} className="h-[460px] w-72 rounded-2xl sm:w-80" />
+        {/* Shown about twice life size, so the 1 mm edge grows with it. */}
+        <Card3D front={front} thickness="1.7mm" className={`card3d--${rarity} aspect-[5/7] w-[19rem] sm:w-[21rem]`} />
       </div>
       <span className="sr-only" aria-live="polite">
         {showingBack ? t('codex_card_back') : t('codex_card_front')}
