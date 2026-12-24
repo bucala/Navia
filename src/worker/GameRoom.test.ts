@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GameRoom } from './GameRoom';
 import type { Env } from './env';
+import { PRESENCE_PATH } from './presence';
 import { HIDDEN_CARD_ID, type GameState } from '../game/types';
 import type { ServerMessage } from '../net/protocol';
 
@@ -95,7 +96,7 @@ describe('GameRoom', () => {
 
     await room.webSocketMessage(ws1 as unknown as WebSocket, joinMsg('t1', 'Alica'));
 
-    expect(ws1.sent).toContainEqual({ type: 'ASSIGNED', seat: 'p1' });
+    expect(ws1.sent).toContainEqual({ type: 'ASSIGNED', seat: 'p1', ping: true });
     expect(roomState(ws1.sent)).toMatchObject({ state: null, seats: { p1: 'Alica', p2: null } });
   });
 
@@ -110,7 +111,7 @@ describe('GameRoom', () => {
     await room.webSocketMessage(ws1 as unknown as WebSocket, joinMsg('t1', 'Alica'));
     await room.webSocketMessage(ws2 as unknown as WebSocket, joinMsg('t2', 'Bob'));
 
-    expect(ws2.sent).toContainEqual({ type: 'ASSIGNED', seat: 'p2' });
+    expect(ws2.sent).toContainEqual({ type: 'ASSIGNED', seat: 'p2', ping: true });
     const started = roomState(ws2.sent);
     expect(started?.state).not.toBeNull();
     expect(started?.seats).toEqual({ p1: 'Alica', p2: 'Bob' });
@@ -146,8 +147,8 @@ describe('GameRoom', () => {
       room.webSocketMessage(ws2 as unknown as WebSocket, joinMsg('t2', 'Bob')),
     ]);
 
-    expect(ws1.sent).toContainEqual({ type: 'ASSIGNED', seat: 'p1' });
-    expect(ws2.sent).toContainEqual({ type: 'ASSIGNED', seat: 'p2' });
+    expect(ws1.sent).toContainEqual({ type: 'ASSIGNED', seat: 'p1', ping: true });
+    expect(ws2.sent).toContainEqual({ type: 'ASSIGNED', seat: 'p2', ping: true });
   });
 
   it('rejoining with the same token returns the same seat instead of stealing a new one', async () => {
@@ -162,7 +163,7 @@ describe('GameRoom', () => {
     sockets.push(ws1Reconnect);
     await room.webSocketMessage(ws1Reconnect as unknown as WebSocket, joinMsg('t1', 'Alica'));
 
-    expect(ws1Reconnect.sent).toContainEqual({ type: 'ASSIGNED', seat: 'p1' });
+    expect(ws1Reconnect.sent).toContainEqual({ type: 'ASSIGNED', seat: 'p1', ping: true });
   });
 
   it('a third, distinct joiner is rejected once both seats are taken', async () => {
@@ -325,5 +326,91 @@ describe('GameRoom', () => {
     await ctx.storage.put('game', game);
     await room.alarm();
     expect(((await ctx.storage.get('game')) as GameState).winner).toBe('p2');
+  });
+
+  /** Room with both players seated and the match running. */
+  async function startedRoom() {
+    const { ctx, sockets, alarms } = fakeCtx();
+    const { env, dbCalls } = fakeEnv();
+    const room = new GameRoom(ctx, env);
+    const ws1 = new FakeWebSocket();
+    const ws2 = new FakeWebSocket();
+    sockets.push(ws1, ws2);
+    await room.webSocketMessage(ws1 as unknown as WebSocket, joinMsg('t1', 'Alica'));
+    await room.webSocketMessage(ws2 as unknown as WebSocket, joinMsg('t2', 'Bob'));
+    return { ctx, room, ws1, ws2, sockets, alarms, dbCalls };
+  }
+
+  it('keeps a waiting room open while its host is connected, but not forever', async () => {
+    const { ctx, map, sockets, alarms } = fakeCtx();
+    const { env } = fakeEnv();
+    const room = new GameRoom(ctx, env);
+    const ws1 = new FakeWebSocket();
+    sockets.push(ws1);
+    await room.webSocketMessage(ws1 as unknown as WebSocket, joinMsg('t1', 'Alica'));
+    await ctx.storage.put('waitingSince', Date.now() - 10 * 60_000);
+    await ctx.storage.put('lastActivity', Date.now() - 6 * 60_000);
+
+    await room.alarm();
+    expect(ws1.closed).toBeNull();
+    expect(map.has('meta')).toBe(true);
+    expect(alarms.at(-1)).toBeGreaterThan(Date.now());
+
+    await ctx.storage.put('waitingSince', Date.now() - 3 * 60 * 60_000);
+    await ctx.storage.put('lastActivity', Date.now() - 6 * 60_000);
+    await room.alarm();
+    expect(ws1.closed?.code).toBe(1001);
+    expect(map.size).toBe(0);
+  });
+
+  it('starts only once both players are connected at the same time', async () => {
+    const { ctx, sockets } = fakeCtx();
+    const { env } = fakeEnv();
+    const room = new GameRoom(ctx, env);
+    const ws1 = new FakeWebSocket();
+    sockets.push(ws1);
+    await room.webSocketMessage(ws1 as unknown as WebSocket, joinMsg('t1', 'Alica'));
+    sockets.splice(0);
+    await room.webSocketClose(ws1 as unknown as WebSocket);
+
+    const ws2 = new FakeWebSocket();
+    sockets.push(ws2);
+    await room.webSocketMessage(ws2 as unknown as WebSocket, joinMsg('t2', 'Bob'));
+    expect(roomState(ws2.sent)).toMatchObject({ state: null, online: { p1: false, p2: true } });
+
+    const back = new FakeWebSocket();
+    sockets.push(back);
+    await room.webSocketMessage(back as unknown as WebSocket, joinMsg('t1', 'Alica'));
+    expect(roomState(ws2.sent)?.state).not.toBeNull();
+    expect(roomState(ws2.sent)?.online).toEqual({ p1: true, p2: true });
+  });
+
+  it('answers a closing socket and tells the opponent about it', async () => {
+    const { room, ws1, ws2 } = await startedRoom();
+    await room.webSocketClose(ws1 as unknown as WebSocket);
+    expect(ws1.closed?.code).toBe(1000);
+    expect(roomState(ws2.sent)?.online).toEqual({ p1: false, p2: true });
+  });
+
+  it('reports to the matchmaker whether anyone is connected', async () => {
+    const { room, sockets } = await startedRoom();
+    const ask = async () => (await room.fetch(new Request(`https://room${PRESENCE_PATH}`))).json();
+    expect(await ask()).toEqual({ present: true });
+    sockets.splice(0);
+    expect(await ask()).toEqual({ present: false });
+  });
+
+  it('lets a player concede on the opponent\u2019s turn and hands them the loss', async () => {
+    const { ctx, room, ws1, ws2 } = await startedRoom();
+    const game = (await ctx.storage.get('game')) as GameState;
+    const waiting = game.active === 'p1' ? { ws: ws2, seat: 'p2' } : { ws: ws1, seat: 'p1' };
+    await room.webSocketMessage(waiting.ws as unknown as WebSocket, JSON.stringify({ type: 'CONCEDE' }));
+    const state = roomState(ws1.sent)?.state;
+    expect(state?.winner).toBe(waiting.seat === 'p1' ? 'p2' : 'p1');
+    expect(state?.log.some((e) => e.kind === 'msg' && e.msgKey === 'concede')).toBe(true);
+
+    // The match is over; the winner can't undo it by conceding as well.
+    await room.webSocketMessage((waiting.ws === ws1 ? ws2 : ws1) as unknown as WebSocket, JSON.stringify({ type: 'CONCEDE' }));
+    expect(((await ctx.storage.get('game')) as GameState).winner).toBe(state?.winner);
   });
 });

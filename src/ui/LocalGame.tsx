@@ -1,12 +1,14 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { applyAction, createGame } from '../game/engine';
 import type { Action, GameState } from '../game/types';
 import { errorText, useLang } from '../i18n';
 import { cachedDecks } from '../net/deckCache';
 import { Board } from './Board';
 import { DeckPicker, type DeckChoice } from './DeckPicker';
+import { ResumePanel } from './Dialogs';
 import { GameOverlays, Toast, useDiceFeedback, useToast, WinnerOverlay } from './feedback';
 import { LogPanel, useLogPanelState } from './LogPanel';
+import { clearMatch, loadMatch, saveMatch } from './savedMatch';
 import { useMatchStats } from './useMatchStats';
 
 /**
@@ -16,18 +18,42 @@ import { useMatchStats } from './useMatchStats';
 export function LocalGame() {
   const { t } = useLang();
   const names: [string, string] = [`${t('you')} 1`, `${t('you')} 2`];
+  const [saved, setSaved] = useState(() => loadMatch('local'));
+  const [resume, setResume] = useState<GameState>();
   const [decks, setDecks] = useState<[DeckChoice, DeckChoice] | null>(() =>
     cachedDecks().length ? null : [undefined, undefined],
   );
+  if (saved) {
+    return (
+      <ResumePanel
+        state={saved.state}
+        onResume={() => {
+          setResume(saved.state);
+          setDecks(saved.decks);
+          setSaved(null);
+        }}
+        onNew={() => {
+          clearMatch('local');
+          setSaved(null);
+        }}
+      />
+    );
+  }
   if (!decks) return <DeckPicker seats={names} onStart={([a, b]) => setDecks([a, b])} />;
-  return <LocalMatch names={names} decks={decks} />;
+  return <LocalMatch names={names} decks={decks} resume={resume} />;
 }
 
-function LocalMatch({ names, decks }: { names: [string, string]; decks: [DeckChoice, DeckChoice] }) {
+function LocalMatch({ names, decks, resume }: {
+  names: [string, string];
+  decks: [DeckChoice, DeckChoice];
+  resume?: GameState;
+}) {
   const { lang, t } = useLang();
   // Rematches keep both players' deck choices.
-  const [state, setState] = useState<GameState>(() => createGame(Math.random, names, decks));
-  const [handoff, setHandoff] = useState(false);
+  const [state, setState] = useState<GameState>(() => resume ?? createGame(Math.random, names, decks));
+  useEffect(() => saveMatch('local', { state, decks }), [state, decks]);
+  // A resumed match first asks for the right player, so nobody sees the other hand.
+  const [handoff, setHandoff] = useState(resume !== undefined);
   const { toast, showToast } = useToast();
   const { diceEvent, shake } = useDiceFeedback(state);
   const [logOpen, setLogOpen] = useLogPanelState();

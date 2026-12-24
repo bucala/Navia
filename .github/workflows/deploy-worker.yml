@@ -1,0 +1,68 @@
+name: Deploy Worker
+
+# Cloudflare Pages nasadzuje len frontend. Bez tohto workflowu ostával online
+# server (Worker + Durable Objects + D1) v starej verzii, aj keď bol web nový.
+# Potrebný je secret CLOUDFLARE_API_TOKEN (šablóna „Edit Cloudflare Workers"
+# doplnená o D1 → Edit). CLOUDFLARE_ACCOUNT_ID treba len vtedy, ak má token
+# prístup k viacerým účtom.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'android/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Nikdy nie dve nasadenia (a migrácie) naraz.
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy Worker
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Kontrola prístupu ku Cloudflare
+        id: access
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning title=Online server sa nenasadil::Chýba secret CLOUDFLARE_API_TOKEN (Settings → Secrets and variables → Actions). Worker ostáva v starej verzii."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+          # Prázdna hodnota by wrangler zmiatla, nenastavený účet si zistí z tokenu.
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "SKIP_ACCOUNT=1" >> "$GITHUB_ENV"; fi
+
+      - uses: actions/checkout@v4
+        if: steps.access.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        if: steps.access.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+        if: steps.access.outputs.ready == 'true'
+
+      - run: npm test
+        if: steps.access.outputs.ready == 'true'
+
+      # Build, kontrola konfigurácie, D1 migrácie a až potom samotný Worker.
+      - name: Migrácie a nasadenie
+        if: steps.access.outputs.ready == 'true'
+        run: |
+          if [ -n "$SKIP_ACCOUNT" ]; then unset CLOUDFLARE_ACCOUNT_ID; fi
+          npm run deploy

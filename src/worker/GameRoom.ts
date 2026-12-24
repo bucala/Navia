@@ -17,14 +17,26 @@ import {
   type PublicGameState,
   type PublicPlayerState,
 } from '../game/types';
-import { parseClientMessage, type ClientMessage, type SeatsInfo, type ServerMessage } from '../net/protocol';
+import {
+  parseClientMessage,
+  PING,
+  PONG,
+  type ClientMessage,
+  type SeatsInfo,
+  type SeatsOnline,
+  type ServerMessage,
+} from '../net/protocol';
 import { authenticate } from './api';
 import type { Env } from './env';
+import { PRESENCE_PATH } from './presence';
 import { roomCodeFromWsPath } from './roomCode';
 import { SerialExecutor } from './serialize';
 
 const LOG_HISTORY_LIMIT = 200;
+/** How long an empty waiting room is kept for its host to come back. */
 const WAITING_ROOM_TTL_MS = 5 * 60_000;
+/** A host who stays connected may wait this long for a friend. */
+const MAX_WAITING_MS = 2 * 60 * 60_000;
 const ACTIVE_ROOM_TTL_MS = 30 * 60_000;
 const FINISHED_ROOM_TTL_MS = 24 * 60 * 60_000;
 const RESULT_RETRY_MS = 60_000;
@@ -85,9 +97,17 @@ export class GameRoom {
   constructor(ctx: DurableObjectState, env: Env) {
     this.ctx = ctx;
     this.env = env;
+    // Keep-alives are answered by the runtime, so they never wake the room.
+    if (typeof WebSocketRequestResponsePair !== 'undefined') {
+      this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
+    }
   }
 
   async fetch(request: Request): Promise<Response> {
+    if (new URL(request.url).pathname === PRESENCE_PATH) {
+      const online = this.seatsOnline();
+      return Response.json({ present: online.p1 || online.p2 });
+    }
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
       return new Response('Očakávam WebSocket pripojenie.', { status: 426 });
     }
@@ -97,6 +117,7 @@ export class GameRoom {
       await this.ctx.storage.put('roomId', roomCode);
     }
     if (!(await this.ctx.storage.get<number>('lastActivity'))) {
+      await this.ctx.storage.put('waitingSince', Date.now());
       await this.touchActivity(WAITING_ROOM_TTL_MS);
     }
     const pair = new WebSocketPair();
@@ -121,14 +142,30 @@ export class GameRoom {
     await this.serializeOperation(async () => {
       if (msg.type === 'JOIN_ROOM') {
         await this.handleJoin(ws, msg);
+      } else if (msg.type === 'CONCEDE') {
+        await this.handleConcede(ws);
       } else {
         await this.handleAction(ws, msg.action);
       }
     });
   }
 
-  async webSocketClose(): Promise<void> {
-    // Players rejoin with their token; the room state lives in storage.
+  async webSocketClose(ws: WebSocket): Promise<void> {
+    // Finish the closing handshake, otherwise the client keeps believing it is
+    // still connected. Players rejoin with their token; state lives in storage.
+    try {
+      ws.close(1000);
+    } catch {
+      // Already closed.
+    }
+    if (!ws.deserializeAttachment()) return;
+    await this.serializeOperation(async () => {
+      this.broadcastState(await this.loadGame(), (await this.loadMeta()).names, ws);
+    });
+  }
+
+  async webSocketError(ws: WebSocket): Promise<void> {
+    await this.webSocketClose(ws);
   }
 
   async alarm(): Promise<void> {
@@ -149,6 +186,16 @@ export class GameRoom {
     let game = await this.loadGame();
     if (game && !game.winner && game.turnDeadline && Date.now() >= game.turnDeadline) {
       game = await this.handleTurnTimeout(game);
+    }
+
+    // A host who is still connected keeps the waiting room open for a friend.
+    if (!game) {
+      const online = this.seatsOnline();
+      const waitingSince = (await this.ctx.storage.get<number>('waitingSince')) ?? Date.now();
+      if ((online.p1 || online.p2) && Date.now() - waitingSince < MAX_WAITING_MS) {
+        await this.touchActivity(WAITING_ROOM_TTL_MS);
+        return;
+      }
     }
 
     const lastActivity = (await this.ctx.storage.get<number>('lastActivity')) ?? Date.now();
@@ -208,9 +255,11 @@ export class GameRoom {
     }
     ws.serializeAttachment({ seat } satisfies Attachment);
 
-    // Both summoners present — create the match. The server RNG deals and rolls.
+    // Both summoners connected — create the match. The server RNG deals and
+    // rolls. Waiting for live sockets keeps nobody playing against a closed tab.
     let game = await this.loadGame();
-    if (!game && meta.names.p1 && meta.names.p2) {
+    const online = this.seatsOnline();
+    if (!game && meta.names.p1 && meta.names.p2 && online.p1 && online.p2) {
       game = createGame(Math.random, [meta.names.p1, meta.names.p2], [meta.decks.p1, meta.decks.p2]);
       game.turnDeadline = Date.now() + TURN_TIMEOUT_MS;
       meta.matchId = crypto.randomUUID();
@@ -219,7 +268,7 @@ export class GameRoom {
     }
 
     await this.touchActivity(game ? ACTIVE_ROOM_TTL_MS : WAITING_ROOM_TTL_MS, game);
-    this.send(ws, { type: 'ASSIGNED', seat });
+    this.send(ws, { type: 'ASSIGNED', seat, ping: true });
     this.broadcastState(game, meta.names);
   }
 
@@ -270,6 +319,27 @@ export class GameRoom {
     } catch (e) {
       this.send(ws, { type: 'ERROR', message: e instanceof Error ? e.message : 'invalidAction' });
     }
+  }
+
+  /** The player gives up; the opponent wins and the result is rated as usual. */
+  private async handleConcede(ws: WebSocket): Promise<void> {
+    const attachment = ws.deserializeAttachment() as Attachment | null;
+    const game = attachment && (await this.loadGame());
+    if (!attachment || !game) {
+      this.send(ws, { type: 'ERROR', message: attachment ? 'gameNotStarted' : 'joinFirst' });
+      return;
+    }
+    if (game.winner) return;
+    const meta = await this.loadMeta();
+    game.winner = opponentOf(attachment.seat);
+    game.turnDeadline = undefined;
+    logMsg(game, 'concede', { player: game.players[attachment.seat].name });
+    logMsg(game, 'winner', { player: game.players[game.winner].name });
+    this.pruneLog(game);
+    await this.ctx.storage.put('game', game);
+    await this.touchActivity(FINISHED_ROOM_TTL_MS, game);
+    await this.recordResult(game, meta);
+    this.broadcastState(game, meta.names);
   }
 
   /** Writes the ELO/W-L update and match row once per room (GDD §5.2). Returns true when the stored game changed. */
@@ -356,7 +426,22 @@ export class GameRoom {
   }
 
   private send(ws: WebSocket, msg: ServerMessage): void {
-    ws.send(JSON.stringify(msg));
+    try {
+      ws.send(JSON.stringify(msg));
+    } catch {
+      // The socket is closing; its player gets the state again on rejoin.
+    }
+  }
+
+  /** Seats with a live connection; `except` skips a socket that is closing. */
+  private seatsOnline(except?: WebSocket): SeatsOnline {
+    const online: SeatsOnline = { p1: false, p2: false };
+    for (const ws of this.ctx.getWebSockets()) {
+      if (ws === except || ws.readyState === 2 || ws.readyState === 3) continue;
+      const attachment = ws.deserializeAttachment() as Attachment | null;
+      if (attachment) online[attachment.seat] = true;
+    }
+    return online;
   }
 
   private async serializeOperation(operation: () => Promise<void>): Promise<void> {
@@ -405,14 +490,17 @@ export class GameRoom {
     return next;
   }
 
-  private broadcastState(state: GameState | null, seats: SeatsInfo): void {
+  private broadcastState(state: GameState | null, seats: SeatsInfo, except?: WebSocket): void {
+    const online = this.seatsOnline(except);
     for (const ws of this.ctx.getWebSockets()) {
+      if (ws === except) continue;
       const attachment = ws.deserializeAttachment() as Attachment | null;
       if (!attachment) continue;
       this.send(ws, {
         type: 'ROOM_STATE',
         state: state ? publicGameStateFor(state, attachment.seat) : null,
         seats,
+        online,
       });
     }
   }

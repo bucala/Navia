@@ -15,7 +15,16 @@ export type ClientMessage =
    */
   | { type: 'JOIN_ROOM'; token: string; name: string; playerId?: string; secret?: string; deckId?: string }
   /** Any game action — PLAY_CARD, ATTACK (with the dice flag), END_TURN, … */
-  | { type: 'ACTION'; action: Action };
+  | { type: 'ACTION'; action: Action }
+  /** Give up the running match — allowed on either player's turn. */
+  | { type: 'CONCEDE' };
+
+/**
+ * Keep-alive texts, answered by the runtime without waking the room. The
+ * client only sends them once ASSIGNED has announced `ping`.
+ */
+export const PING = 'ping';
+export const PONG = 'pong';
 
 /** Player names by seat; null while the seat is empty. */
 export interface SeatsInfo {
@@ -23,11 +32,14 @@ export interface SeatsInfo {
   p2: string | null;
 }
 
+/** Which seats have a live connection right now. */
+export type SeatsOnline = Record<PlayerId, boolean>;
+
 export type ServerMessage =
-  /** Which seat this connection plays. */
-  | { type: 'ASSIGNED'; seat: PlayerId }
+  /** Which seat this connection plays; `ping` means keep-alives are answered. */
+  | { type: 'ASSIGNED'; seat: PlayerId; ping?: boolean }
   /** Authoritative seat-specific game view; null until both players joined. */
-  | { type: 'ROOM_STATE'; state: PublicGameState | null; seats: SeatsInfo }
+  | { type: 'ROOM_STATE'; state: PublicGameState | null; seats: SeatsInfo; online?: SeatsOnline }
   /** Rejected action or protocol problem ("Nedostatok many", …). */
   | { type: 'ERROR'; message: string };
 
@@ -52,6 +64,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       }
       return null;
     }
+
+    if (msg.type === 'CONCEDE') return { type: 'CONCEDE' };
 
     if (msg.type === 'ACTION') {
       const { action } = msg;

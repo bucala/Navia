@@ -7,6 +7,7 @@ import { cachedDecks } from '../net/deckCache';
 import { getPlayerName } from '../net/profile';
 import { Board } from './Board';
 import { DeckPicker, type DeckChoice } from './DeckPicker';
+import { ResumePanel } from './Dialogs';
 import {
   GameOverlays,
   GameStatusOverlay,
@@ -16,6 +17,7 @@ import {
   WinnerOverlay,
 } from './feedback';
 import { LogPanel, useLogPanelState } from './LogPanel';
+import { clearMatch, loadMatch, saveMatch } from './savedMatch';
 import { useMatchStats } from './useMatchStats';
 
 /**
@@ -24,23 +26,40 @@ import { useMatchStats } from './useMatchStats';
  */
 export function AiGame() {
   const { t } = useLang();
-  const [choice, setChoice] = useState<{ deck: DeckChoice } | null>(() =>
+  const [saved, setSaved] = useState(() => loadMatch('ai'));
+  const [choice, setChoice] = useState<{ deck: DeckChoice; resume?: GameState } | null>(() =>
     cachedDecks().length ? null : { deck: undefined },
   );
+  if (saved) {
+    return (
+      <ResumePanel
+        state={saved.state}
+        onResume={() => {
+          setChoice({ deck: saved.decks[0], resume: saved.state });
+          setSaved(null);
+        }}
+        onNew={() => {
+          clearMatch('ai');
+          setSaved(null);
+        }}
+      />
+    );
+  }
   if (!choice) {
     return <DeckPicker seats={[getPlayerName() || t('you')]} onStart={([deck]) => setChoice({ deck })} />;
   }
-  return <AiMatch playerDeck={choice.deck} />;
+  return <AiMatch playerDeck={choice.deck} resume={choice.resume} />;
 }
 
-function AiMatch({ playerDeck }: { playerDeck: DeckChoice }) {
+function AiMatch({ playerDeck, resume }: { playerDeck: DeckChoice; resume?: GameState }) {
   const { lang, t } = useLang();
   // The Arena Spirit always plays the starter deck; rematches keep the player's choice.
   const makeGame = useCallback(
     () => createGame(Math.random, [getPlayerName() || t('you'), t('ai_name')], [playerDeck, undefined]),
     [t, playerDeck],
   );
-  const [state, setState] = useState<GameState>(makeGame);
+  const [state, setState] = useState<GameState>(() => resume ?? makeGame());
+  useEffect(() => saveMatch('ai', { state, decks: [playerDeck, undefined] }), [state, playerDeck]);
   const { toast, showToast } = useToast();
   const { diceEvent, shake } = useDiceFeedback(state);
   const [logOpen, setLogOpen] = useLogPanelState();

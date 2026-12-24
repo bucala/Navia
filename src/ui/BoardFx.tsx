@@ -20,14 +20,14 @@ export function DrawPile({ count, label }: { count: number; label: string }) {
   return (
     <span className="relative flex h-9 w-7 shrink-0 items-end" title={label} aria-label={label} role="img">
       {count === 0 ? (
-        <span className="h-8 w-6 rounded-[3px] border border-dashed border-amber-900/70" />
+        <span className="card-shape h-[2.1rem] w-6 border border-dashed border-amber-900/70" />
       ) : (
         Array.from({ length: layers }, (_, i) => (
           <span
             key={i}
             aria-hidden="true"
-            className="absolute bottom-0 left-0 h-8 w-6 overflow-hidden rounded-[3px] shadow-[0_1px_0_#5a3c1a]"
-            style={{ transform: `translate(${i * 0.6}px, ${-i * 1.6}px)` }}
+            className="card-shape absolute bottom-0 left-0 h-[2.1rem] w-6 shadow-[0_1px_0_#a87434,0_1.6px_0_#4d3115]"
+            style={{ transform: `translate(${i * 0.6}px, ${-i * 1.6}px)`, ['--card-rim' as string]: '1px' }}
           >
             <CardBack />
           </span>
@@ -143,7 +143,7 @@ export function CardPreview({ target }: { target: PreviewTarget | null }) {
   return (
     <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center bg-black/55">
       <div className="flex flex-col items-center gap-2" aria-hidden="true">
-        <div className="h-[min(60dvh,26rem)]">
+        <div className="h-[min(60dvh,26rem)] compact:h-[80dvh]">
           <CardFace cardId={target.cardId} interactive={false} />
         </div>
         {unit && card && (

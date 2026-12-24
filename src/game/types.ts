@@ -79,7 +79,7 @@ export interface UnitCardDef {
   armor: number;
   /** Lane the unit must be summoned into. */
   lane: LaneId;
-  /** Tokens (max 1 HP) die instantly to pestControl. */
+  /** A summoned minion rather than a deity; shown as such in the codex. */
   token?: boolean;
   keywords: Keyword[];
   dice?: DiceAbility;
@@ -158,6 +158,7 @@ export type MsgKey =
   | 'turnLimit'
   | 'turnTimedOut'
   | 'timeoutForfeit'
+  | 'concede'
   | 'summon'
   | 'enterCombat'
   | 'nexusDamage'

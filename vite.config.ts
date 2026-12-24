@@ -9,6 +9,12 @@ export default defineConfig(({ command }) => {
   // in the npm script, which Windows shells don't understand.
   if (command === 'build') process.env.NODE_ENV = 'production';
 
+  // Pages serves only static files: without the Worker's URL every /api call
+  // (profile, decks, online play) would hit the static site and fail.
+  if (command === 'build' && process.env.CF_PAGES && !process.env.VITE_API_BASE) {
+    console.warn('\n⚠ VITE_API_BASE is not set for this Pages build — online play and profiles will not work.\n');
+  }
+
   return {
     plugins: [react(), tailwindcss()],
     server: {

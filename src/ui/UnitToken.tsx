@@ -12,10 +12,10 @@ export type SlotHighlight = 'none' | 'place' | 'attack' | 'move' | 'selected';
 
 const HIGHLIGHT_RING: Record<SlotHighlight, string> = {
   none: '',
-  place: 'shadow-[0_0_15px_rgba(52,211,153,0.85)] border border-emerald-400 cursor-pointer scale-[1.02] transition-[box-shadow,transform] duration-200',
-  attack: 'shadow-[0_0_18px_rgba(239,68,68,0.9)] border border-red-500 cursor-pointer animate-pulse',
-  move: 'shadow-[0_0_15px_rgba(56,189,248,0.85)] border border-sky-400 cursor-pointer scale-[1.02] transition-[box-shadow,transform] duration-200',
-  selected: 'shadow-[0_0_20px_rgba(251,191,36,0.95)] border-2 border-yellow-300 scale-105 z-10',
+  place: 'shadow-[0_0_15px_rgba(52,211,153,0.85)] ring-2 ring-emerald-400 cursor-pointer scale-[1.02] transition-[box-shadow,transform] duration-200',
+  attack: 'shadow-[0_0_18px_rgba(239,68,68,0.9)] ring-2 ring-red-500 cursor-pointer',
+  move: 'shadow-[0_0_15px_rgba(56,189,248,0.85)] ring-2 ring-sky-400 cursor-pointer scale-[1.02] transition-[box-shadow,transform] duration-200',
+  selected: 'shadow-[0_0_20px_rgba(251,191,36,0.95)] ring-2 ring-yellow-300 scale-105 z-10',
 };
 
 const FACTION_BG: Record<Faction, string> = {
@@ -77,7 +77,7 @@ export function UnitSlot({ unit, highlight, enemySide = false, fx, onClick, inte
       tabIndex={interactive ? undefined : -1}
       aria-label={action ? `${description}. ${action}` : description}
       aria-pressed={highlight === 'selected'}
-      className={`slot-alcove relative h-full min-h-0 min-w-0 aspect-[4/5] w-auto max-w-[4rem] flex-none rounded-lg bg-stone-950/70 shadow-[inset_0_2px_10px_rgba(0,0,0,0.75)] transition sm:max-w-[5rem] md:max-w-[5.75rem] lg:max-w-[7rem] ${HIGHLIGHT_RING[highlight]}`}
+      className={`slot-alcove relative rounded-lg transition ${HIGHLIGHT_RING[highlight]}`}
     >
       <AnimatePresence>
         {unit && card && (
@@ -89,24 +89,24 @@ export function UnitSlot({ unit, highlight, enemySide = false, fx, onClick, inte
             exit={{ scale: 0.4, opacity: 0, rotate: 10 }}
             transition={{ duration: 0.45, ease: [0.22, 1.2, 0.36, 1] }}
             title={lx(card.text)}
-            className={`slot-frame slot-frame--${card.rarity} absolute inset-0 overflow-hidden rounded-lg bg-gradient-to-b ${FACTION_BG[card.faction]} ${fxClasses}`}
+            className={`card-edge slot-frame slot-frame--${card.rarity} absolute rounded-[8%/6.4%] bg-gradient-to-b ${FACTION_BG[card.faction]} ${fxClasses}`}
           >
-            <CardArt cardId={card.id} className="absolute inset-0 h-full w-full" glyphClass="text-3xl" />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-1 pb-0.5 pt-3 text-center">
-              <p className="truncate text-[10px] leading-tight text-stone-100">{lx(card.name)}</p>
-              <div className="flex justify-center gap-1 text-[11px] font-bold">
-                <span className="flex items-center gap-0.5 text-orange-300"><AttackIcon className="h-2.5 w-2.5" />{card.attack}</span>
-                {unit.armor > 0 && <span className="flex items-center gap-0.5 text-stone-300"><ArmorIcon className="h-2.5 w-2.5" />{unit.armor}</span>}
-                <span className="flex items-center gap-0.5 text-red-400"><HpIcon className="h-2.5 w-2.5" />{unit.hp}</span>
-              </div>
-            </div>
+            <CardArt cardId={card.id} className="absolute inset-0 h-full w-full rounded-[4%]" glyphClass="text-3xl" />
+            <span className="card-rim -inset-(--frame)" aria-hidden="true" />
+            {/* Only where a name has room to be read; hold or hover shows the full card. */}
+            <p className="absolute inset-x-0 bottom-[28cqw] hidden truncate bg-black/60 px-0.5 text-center text-[10px] leading-tight text-stone-100 @min-[4.5rem]:block">
+              {lx(card.name)}
+            </p>
+            <span className="token-stat token-stat--attack"><AttackIcon />{card.attack}</span>
+            {unit.armor > 0 && <span className="token-stat token-stat--armor"><ArmorIcon />{unit.armor}</span>}
+            <span className="token-stat token-stat--hp"><HpIcon />{unit.hp}</span>
             {unit.burn > 0 && (
-              <span className="absolute right-0.5 top-0.5 flex items-center gap-0.5 rounded-full bg-red-900/90 px-1 text-[9px]"><BurnIcon className="h-2.5 w-2.5" />{unit.burn}</span>
+              <span className="absolute right-0.5 top-0.5 flex items-center gap-0.5 rounded-full bg-red-900/90 px-1 text-[clamp(8px,16cqw,12px)] font-bold"><BurnIcon className="h-2.5 w-2.5" />{unit.burn}</span>
             )}
             {unit.ready && (
-              <span className="absolute left-1.5 top-1.5 flex h-2.5 w-2.5">
+              <span className="absolute left-[6cqw] top-[6cqw] flex h-[clamp(5px,12cqw,10px)] w-[clamp(5px,12cqw,10px)]">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 shadow-[0_0_8px_#34d399]"></span>
+                <span className="relative inline-flex rounded-full h-full w-full bg-emerald-500 shadow-[0_0_8px_#34d399]"></span>
               </span>
             )}
           </motion.div>

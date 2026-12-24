@@ -101,6 +101,12 @@ export async function handleApi(request: Request, env: Env): Promise<Response | 
     cards?: string[];
   };
 
+  // Client JSON is unchecked: a number where text belongs must be a 400, not a crash.
+  const textFields = [body.playerId, body.secret, body.name, body.deckId, body.deckName];
+  if (textFields.some((value) => value !== undefined && value !== null && typeof value !== 'string')) {
+    return json({ error: 'invalidRequest' }, 400);
+  }
+
   if (path === '/api/profile') {
     const existing = await authenticate(env, body);
     if (existing) {

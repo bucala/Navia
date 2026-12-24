@@ -59,7 +59,7 @@ Každá karta sa skladá z nasledujúcich UI prvkov:
 | Mechanika / Kľúčové slovo | Vizuálna ikona na karte | Popis |
 | --- | --- | --- |
 | **Plošný útok (AoE)** | Piškvorková mriežka (Tic-tac-toe) | Zasiahne primárny cieľ a susedné sloty (do kríža). |
-| **Vyhubenie** | Preškrtnutá myš | Okamžite zabíja tokeny (karty s max 1 HP), ignoruje ich štíty. |
+| **Vyhubenie** | Preškrtnutá myš | Jednotku s 3 HP alebo menej zabije okamžite, aj cez brnenie. |
 | **Trvalý status (DoT)** | Symbol "∞ krát" | Udeľuje efekt, ktorý pretrváva každé kolo (Oheň, Kyselina). |
 | **Risk/Reward Kúzlo** | Srdce a Kocka (s ∞) | Možnosť zosilňovať kúzlo opakovaným hodom, risk zlyhania pri 6. |
 
@@ -73,7 +73,7 @@ Hra bude obsahovať frakcie definované zadnou stranou karty (referencia na súb
 
 * **Megadrak** (finálna karta v `Drak_card.png`, postavená na arte `c7deec0195a7d165ee970e497641b1f5.jpg`)
   * *Pozícia:* Vanguard
-  * *Štatistiky:* 6 HP, Legendary.
+  * *Štatistiky:* 7 HP, Legendary.
   * *Schopnosti:*
     * Láva ∞ krát: Jeho prítomnosť trvalo spaľuje nepriateľov.
     * Kyselina ∞ krát: Trvalo znižuje brnenie.
@@ -84,17 +84,17 @@ Hra bude obsahovať frakcie definované zadnou stranou karty (referencia na súb
   * *Typ:* Spell (Kúzlo)
   * *Schopnosti:* Vráti 1+ HP hráčovi. Jadrom je mechanika nekonečného hodu ("3+ ∞ krát ak nehodíš 6"). Hráč hádže kockou: pri 3,4,5 sa udelí poškodenie a hádže znova. Pri 1 alebo 2 sa reťaz ukončí bez postihu. Pri 6 sa reťaz ukončí a kúzlo zraní samotného hráča (Overload).
 
-* **Salamandra, Duch Výhne** — Vanguard, Common, 2 many, 2/3. Láva ∞ (útoky zapaľujú). Lacná zapaľovacia jednotka pre začiatok hry.
-* **Vták Ohnivák** — Sanctum, Rare, 3 many, 2/3. Letec + Láva ∞: preletí ponad predný voj a zapaľuje zadnú líniu.
-* **Meša, Agniho Baran** — Vanguard, Rare, 4 many, 3/5. Láva ∞; Kocka 4+ (1 mana): náraz zasiahne aj susedov cieľa v línii (cleave).
+* **Salamandra, Duch Výhne** — Vanguard, Common, 2 many, 2/2. Láva ∞ (útoky zapaľujú). Lacná zapaľovacia jednotka pre začiatok hry.
+* **Vták Ohnivák** — Sanctum, Rare, 3 many, 2/2. Letec + Láva ∞: preletí ponad predný voj a zapaľuje zadnú líniu.
+* **Meša, Agniho Baran** — Vanguard, Rare, 4 many, 3/4. Láva ∞; Kocka 4+ (1 mana): náraz zasiahne aj susedov cieľa v línii (cleave).
 
-> **Letec (Flying):** jednotka môže útočiť na nepriateľské jednotky v Sanctum aj vtedy, keď súperov Vanguard stojí. Nexus zostáva chránený predným vojom.
+> **Letec (Flying):** jednotka môže útočiť na nepriateľské jednotky v Sanctum aj vtedy, keď súperov Vanguard stojí. Predný voj však neukryje ani letca: ak stojí v Sanctum, smie naň útočiť každá jednotka. Nexus zostáva chránený predným vojom.
 
 ### Frakcia: Prírodný a Zemský Pakt (Obrana a Stabilita)
 
 * **Gorila** (finálna karta v `gorila_card.png`)
   * *Pozícia:* Vanguard (Hlavný Tank)
-  * *Štatistiky:* 6 HP, Legendary.
+  * *Štatistiky:* 8 HP, 2 brnenie, Legendary.
   * *Schopnosti:*
     * Defenzívny hod (5+ Srdce): Schopnosť masívneho liečenia alebo získania brnenia.
     * Výhoda (Ikona kocky x2): Pri každom obrannom/útočnom hode hádže hráč na serveri 2x D6 a vyberá sa lepší výsledok.

@@ -143,7 +143,8 @@ export function useProfile() {
   const refresh = useCallback(async (name?: string) => {
     setLoading(true);
     const result = await ensureProfile(name);
-    setProfile(result);
+    // A failed refresh (offline, rate limit) must not make the known profile vanish.
+    setProfile((known) => result ?? known);
     setLoading(false);
     return result;
   }, []);

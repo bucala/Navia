@@ -46,7 +46,7 @@ function ManaBar({ mana, maxMana, label }: { mana: number; maxMana: number; labe
         // Pips past the cap are the going-second catch-up bonus.
         <span
           key={i}
-          className={`h-3 w-3 rotate-45 rounded-sm ${i >= maxMana ? 'bg-amber-400' : i < mana ? 'bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.7)]' : 'bg-black/50 ring-1 ring-amber-900/70'}`}
+          className={`h-2 w-2 rotate-45 sm:h-3 sm:w-3 compact:h-2 compact:w-2 rounded-sm ${i >= maxMana ? 'bg-amber-400' : i < mana ? 'bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.7)]' : 'bg-black/50 ring-1 ring-amber-900/70'}`}
         />
       ))}
       <span className="ml-1 text-xs text-cyan-300">
@@ -81,15 +81,15 @@ function OpponentHand({ count, label }: { count: number; label: string }) {
           return (
             <span
               key={i}
-              className="absolute bottom-0 h-6 w-[17px] origin-bottom overflow-hidden rounded-[3px]"
-              style={{ left: `${i * 7}px`, transform: `rotate(${spread * 28}deg) translateY(${Math.abs(spread) * 3}px)` }}
+              className="card-shape absolute bottom-0 h-6 w-[17px] origin-bottom shadow-[0_1px_0_#a87434,-1px_0_2px_rgba(0,0,0,0.6)]"
+              style={{ ['--card-rim' as string]: '1px', left: `${i * 7}px`, transform: `rotate(${spread * 28}deg) translateY(${Math.abs(spread) * 3}px)` }}
             >
               <CardBack />
             </span>
           );
         })}
       </span>
-      <span>{label}</span>
+      <span className="sr-only whitespace-nowrap sm:not-sr-only compact:sr-only">{label}</span>
     </span>
   );
 }
@@ -149,7 +149,7 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
     if (!foe.lanes[lane][slot]) return false;
     if (selectedHandCard?.type === 'spell') return canAffordSelected; // spells ignore the wall
     if (selection.mode !== 'unit' || state.phase !== 'combat' || !selectedUnit?.ready || !selectedUnitCard) return false;
-    return !wallBlocks(foe, { kind: 'unit', lane }, selectedUnitCard);
+    return !wallBlocks(foe, { kind: 'unit', lane, slot }, selectedUnitCard);
   };
 
   const nexusTargetable =
@@ -224,13 +224,13 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
   const renderLane = (owner: 'me' | 'foe', lane: LaneId) => {
     const player = owner === 'me' ? me : foe;
     return (
-      <div className="flex min-h-0 items-center justify-center gap-1 py-1 sm:gap-2">
+      <div className="flex min-h-0 items-center justify-center gap-1 py-1 compact:py-0.5 sm:gap-2">
         {/* Vertical on phones so the label fits its narrow gutter; a dark pill keeps
             it legible over the arena decorations behind it. */}
-        <span className="relative z-10 w-4 shrink-0 self-stretch overflow-hidden text-ellipsis whitespace-nowrap rotate-180 rounded border border-amber-900/50 bg-black/60 py-0.5 text-center text-[7px] font-semibold uppercase tracking-tight text-amber-100/80 shadow-[0_2px_6px_rgba(0,0,0,0.5)] [writing-mode:vertical-rl] sm:w-14 sm:self-auto sm:rotate-0 sm:px-1 sm:py-0.5 sm:text-right sm:text-[9px] sm:tracking-widest sm:[writing-mode:horizontal-tb] md:w-16 lg:w-20 lg:text-[10px]">
+        <span className="relative z-10 w-4 shrink-0 self-stretch overflow-hidden text-ellipsis whitespace-nowrap rotate-180 rounded border border-amber-900/50 bg-black/60 py-0.5 text-center text-[7px] font-semibold uppercase tracking-tight text-amber-100/80 shadow-[0_2px_6px_rgba(0,0,0,0.5)] [writing-mode:vertical-rl] sm:w-14 sm:self-auto sm:rotate-0 sm:px-1 sm:py-0.5 sm:text-right sm:text-[9px] sm:tracking-widest sm:[writing-mode:horizontal-tb] md:w-16 lg:w-20 lg:text-[10px] compact:text-[8px] compact:tracking-tight">
           {laneLabel(lane)}
         </span>
-        <div className="flex h-full min-h-0 flex-1 items-stretch justify-center gap-1 sm:gap-2">
+        <div className="lane-slots flex h-full min-h-0 flex-1 items-center justify-center gap-1 sm:gap-2">
           {player.lanes[lane].map((unit, slot) => {
             let highlight: SlotHighlight = 'none';
             if (owner === 'me') {
@@ -276,11 +276,11 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
   const dicePromptCard = dicePromptUnit ? getUnitCard(dicePromptUnit.cardId) : null;
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto compact:grid compact:grid-cols-[minmax(0,1fr)_minmax(15rem,37%)] compact:grid-rows-[auto_minmax(0,1fr)] compact:overflow-hidden">
       {/* Opponent bar */}
-      <div className="navia-surface relative z-10 flex shrink-0 items-center justify-between border-b border-amber-800/60 px-4 py-2 shadow-[0_4px_12px_rgba(0,0,0,0.5)]">
-        <div className="flex items-center gap-3">
-          <span className="font-semibold text-amber-100">{foe.name}</span>
+      <div className="navia-surface relative z-10 flex shrink-0 items-center justify-between gap-2 border-b border-amber-800/60 px-4 py-2 shadow-[0_4px_12px_rgba(0,0,0,0.5)] compact:px-3 compact:py-0.5">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <span className="truncate font-semibold text-amber-100">{foe.name}</span>
           <OpponentHand count={foe.hand.length} label={t('cards_in_hand', { n: foe.hand.length })} />
           <DrawPile count={deckSize(foe)} label={t('deck_pile', { n: deckSize(foe) })} />
         </div>
@@ -299,7 +299,7 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
       </div>
 
       {/* Arena */}
-      <div className="arena-bg flex flex-1 min-h-[8rem] flex-col justify-center relative overflow-hidden">
+      <div className="arena-bg flex flex-1 min-h-[8rem] flex-col justify-center relative overflow-hidden compact:min-h-0">
         {/* Environmental Battlefield Assets */}
         <img
           src="/art/assets/rune_monolith.webp"
@@ -339,7 +339,7 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
           {renderLane('foe', 'vanguard')}
 
           {/* Mid controls */}
-          <div className="navia-surface my-1 flex items-center justify-center gap-4 border-y border-amber-800/60 py-1.5 shadow-[0_6px_16px_rgba(0,0,0,0.55)]">
+          <div className="navia-surface my-1 flex items-center justify-center gap-4 border-y border-amber-800/60 py-1.5 compact:my-0 compact:py-0.5 shadow-[0_6px_16px_rgba(0,0,0,0.55)]">
             <span className="text-xs text-amber-100/80">
               {t('turn_label', { n: state.turn })} ·{' '}
               <span className="font-semibold text-amber-300">
@@ -372,61 +372,10 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
 
         <TurnBanner state={state} viewpoint={viewpoint} enabled={announceTurns} />
 
-        {/* Selected-unit action bar — an overlay, so it never resizes the board. */}
-        {selection.mode === 'unit' && selectedUnit && selectedUnitCard && (
-          <div className="navia-surface absolute inset-x-0 bottom-0 z-20 flex flex-wrap items-center justify-center gap-3 border-t border-amber-800/60 px-4 py-2 text-xs shadow-[0_-6px_18px_rgba(0,0,0,0.55)]">
-          <div className="flex items-center gap-2">
-            <div className="h-10 w-8 shrink-0 overflow-hidden rounded border border-amber-500/60 shadow">
-              <CardArt cardId={selectedUnitCard.id} className="h-full w-full object-cover object-[center_15%]" />
-            </div>
-            <div className="text-left">
-              <span className="font-bold text-amber-100 block">{lx(selectedUnitCard.name)}</span>
-              <span className="inline-flex items-center gap-1 text-[10px] text-stone-300">
-                <AttackIcon className="h-2.5 w-2.5" /> {selectedUnitCard.attack} ·
-                <ArmorIcon className="h-2.5 w-2.5" /> {selectedUnit.armor} ·
-                <HpIcon className="h-2.5 w-2.5" /> {selectedUnit.hp}/{selectedUnitCard.maxHp}
-              </span>
-            </div>
-          </div>
-          {!selectedUnit.ready && <span className="italic text-stone-500">{t('action_exhausted')}</span>}
-          {selectedUnitCard.dice?.activation && selectedUnit.ready && state.phase === 'combat' && (
-            <button
-              onClick={() => act({ type: 'ACTIVATE', player: me.id, unit: selection.ref })}
-              disabled={me.mana < selectedUnitCard.dice.manaCost}
-              className="navia-btn navia-btn--fire navia-btn--sm"
-            >
-              <img src="/art/icons/icon-dice.svg" alt="" aria-hidden="true" className="h-4 w-4" />
-              {lx(selectedUnitCard.dice.label)} ({selectedUnitCard.dice.threshold}+, {selectedUnitCard.dice.manaCost}
-              <ManaIcon className="h-2.5 w-2.5" />)
-            </button>
-          )}
-          {selectedUnitCard.keywords.includes('agile') &&
-            state.phase === 'combat' &&
-            !selectedUnit.movedThisTurn && (
-              <button
-                onClick={() => setSelection({ mode: 'move', ref: selection.ref })}
-                className="navia-btn navia-btn--sm"
-              >
-                {t('action_move')}
-              </button>
-            )}
-          <button onClick={reset} className="navia-btn navia-btn--sm opacity-80">
-            {t('action_cancel')}
-          </button>
-        </div>
-      )}
-        {selection.mode === 'move' && (
-          <div className="navia-surface absolute inset-x-0 bottom-0 z-20 flex items-center justify-center gap-2 border-t border-amber-800/60 py-1.5 text-xs text-amber-100">
-            {t('move_hint')}
-            <button onClick={reset} className="navia-btn navia-btn--sm">
-              {t('action_cancel')}
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Player bar + hand */}
-      <div className="hand-tray relative flex min-h-[12rem] min-w-0 shrink grow-0 basis-[clamp(18rem,38dvh,24rem)] flex-col overflow-hidden border-t border-amber-800/60 px-4 py-2">
+      <div className="hand-tray relative flex min-h-[12rem] min-w-0 shrink grow-0 basis-[clamp(14rem,36dvh,24rem)] flex-col overflow-hidden border-t border-amber-800/60 px-4 py-2 compact:col-start-2 compact:row-span-2 compact:row-start-1 compact:min-h-0 compact:border-l compact:border-t-0 compact:px-2 compact:pb-0">
         <div className="mb-2 flex shrink-0 items-center justify-between gap-2">
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate font-semibold text-amber-100">{me.name}</span>
@@ -454,18 +403,71 @@ export function Board({ state, dispatch, viewpoint, canAct, onShowLog, announceT
             </span>
           </span>
         </div>
+        {/* Selected-unit action bar — over the hand's headroom, so it neither
+            resizes the board nor covers the lanes the unit can act on. */}
+        {selection.mode === 'unit' && selectedUnit && selectedUnitCard && (
+          <div className="navia-surface absolute inset-x-0 top-[3.25rem] z-20 flex flex-wrap items-center justify-center gap-3 border-y border-amber-800/60 px-4 py-2 text-xs shadow-[0_6px_18px_rgba(0,0,0,0.55)]">
+          <div className="flex items-center gap-2">
+            <div className="h-10 w-8 shrink-0 overflow-hidden rounded border border-amber-500/60 shadow">
+              <CardArt cardId={selectedUnitCard.id} className="h-full w-full object-cover object-[center_15%]" />
+            </div>
+            <div className="text-left">
+              <span className="font-bold text-amber-100 block">{lx(selectedUnitCard.name)}</span>
+              <span className="inline-flex items-center gap-1 text-[10px] text-stone-300">
+                <AttackIcon className="h-2.5 w-2.5" /> {selectedUnitCard.attack} ·
+                <ArmorIcon className="h-2.5 w-2.5" /> {selectedUnit.armor} ·
+                <HpIcon className="h-2.5 w-2.5" /> {selectedUnit.hp}/{selectedUnitCard.maxHp}
+              </span>
+            </div>
+          </div>
+          {!selectedUnit.ready && <span className="italic text-stone-400">{t('action_exhausted')}</span>}
+          {selectedUnitCard.dice?.activation && selectedUnit.ready && state.phase === 'combat' && (
+            <button
+              onClick={() => act({ type: 'ACTIVATE', player: me.id, unit: selection.ref })}
+              disabled={me.mana < selectedUnitCard.dice.manaCost}
+              className="navia-btn navia-btn--fire navia-btn--sm"
+            >
+              <img src="/art/icons/icon-dice.svg" alt="" aria-hidden="true" className="h-4 w-4" />
+              {lx(selectedUnitCard.dice.label)} ({selectedUnitCard.dice.threshold}+, {selectedUnitCard.dice.manaCost}
+              <ManaIcon className="h-2.5 w-2.5" />)
+            </button>
+          )}
+          {selectedUnitCard.keywords.includes('agile') &&
+            state.phase === 'combat' &&
+            !selectedUnit.movedThisTurn && (
+              <button
+                onClick={() => setSelection({ mode: 'move', ref: selection.ref })}
+                className="navia-btn navia-btn--sm"
+              >
+                {t('action_move')}
+              </button>
+            )}
+          <button onClick={reset} className="navia-btn navia-btn--sm opacity-80">
+            {t('action_cancel')}
+          </button>
+        </div>
+      )}
+        {selection.mode === 'move' && (
+          <div className="navia-surface absolute inset-x-0 top-[3.25rem] z-20 flex items-center justify-center gap-2 border-y border-amber-800/60 py-1.5 text-xs text-amber-100">
+            {t('move_hint')}
+            <button onClick={reset} className="navia-btn navia-btn--sm">
+              {t('action_cancel')}
+            </button>
+          </div>
+        )}
         <div
           ref={handScroll.ref}
           onPointerDown={handScroll.onPointerDown}
           onClickCapture={handScroll.onClickCapture}
-          className="no-scrollbar relative z-10 flex min-h-0 min-w-0 w-full flex-1 cursor-grab items-stretch gap-3 overflow-x-auto overflow-y-hidden px-4 pb-4 pt-14 active:cursor-grabbing sm:gap-4"
+          className="no-scrollbar relative z-10 flex min-h-0 min-w-0 w-full flex-1 cursor-grab items-stretch gap-3 overflow-x-auto overflow-y-hidden px-4 pb-4 pt-[clamp(1.9rem,6dvh,3.25rem)] active:cursor-grabbing sm:gap-4 compact:grid compact:auto-rows-max compact:grid-cols-3 compact:gap-2 compact:overflow-y-auto compact:px-1.5 compact:pt-5"
         >
-          {me.hand.length === 0 && <span className="py-6 text-xs text-amber-100/40">{t('hand_empty')}</span>}
+          {me.hand.length === 0 && <span className="py-6 text-xs text-amber-100/70">{t('hand_empty')}</span>}
           {me.hand.map((cardId, i) => (
             // `contents` keeps the flex layout; the wrapper only listens for the hold preview.
             <div key={handKeys[i]} className="contents" {...previewGesture({ cardId }, { hover: false })}>
               <CardFace
                 cardId={cardId}
+                fluid
                 dealDelayMs={200 + Math.min(i, 6) * 140}
                 selected={selection.mode === 'hand' && selection.index === i}
                 affordable={canAct && getCard(cardId).cost <= me.mana && state.phase === 'main'}
